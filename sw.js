@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-voice-english-trial-v2";
+const CACHE_NAME = "my-voice-english-trial-v6";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,7 +10,9 @@ const ASSETS = [
   "./audio/002-textbooks.mp3",
   "./audio/003-lets-go.mp3",
   "./audio/004-notebook.mp3",
-  "./audio/005-thank-you.mp3"
+  "./audio/005-thank-you.mp3",
+  "./audio/006-go.mp3",
+  "./audio/007-went.mp3"
 ];
 
 self.addEventListener("install", (event) => {

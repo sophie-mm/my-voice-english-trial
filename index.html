@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
+<meta name="theme-color" content="#0f8fd0" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="自分の声で英単語" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 <title>自分の声で英単語 試作</title>
 <style>
   :root{
@@ -71,7 +78,7 @@
     line-height:1.55;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
-  button,input{font:inherit}
+  button,input,select{font:inherit}
   button{min-height:52px;cursor:pointer}
   button:disabled{cursor:not-allowed;opacity:.48}
   .wrap{width:min(920px,100%);margin:0 auto;padding:18px 14px 42px}
@@ -115,6 +122,15 @@
   .progress-track{flex:1 1 150px;height:14px;background:var(--sky-soft);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
   .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--mint));border-radius:999px;transition:width .35s ease}
   .partial-text{color:var(--muted);font-size:.92rem;font-weight:700}
+  .unit-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .unit-label{font-weight:900;font-size:1.05rem;white-space:nowrap}
+  .unit-select{
+    flex:1 1 200px;min-height:56px;border:2.5px solid var(--sky);border-radius:16px;
+    background:var(--card);color:var(--ink);font-size:1.12rem;font-weight:900;
+    padding:10px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .unit-select:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .unit-select:disabled{cursor:not-allowed;opacity:.48}
   .play-all-row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin-top:10px}
   .btn{
     border:0;border-radius:999px;padding:11px 18px;font-weight:900;line-height:1.25;
@@ -166,8 +182,8 @@
   }
   .page{color:var(--muted);font-weight:800;text-align:right;font-size:.95rem}
   .english{font-size:clamp(2.15rem,10vw,3.25rem);font-weight:950;line-height:1.12;margin:14px 0 2px;letter-spacing:.01em;overflow-wrap:anywhere}
-  .meaning{font-size:1.35rem;font-weight:900;margin:0}
-  .katakana{color:var(--muted);font-weight:750;margin:5px 0 0}
+  .katakana{color:var(--muted);font-weight:750;margin:2px 0 0}
+  .meaning{font-size:1.35rem;font-weight:900;margin:6px 0 0}
   .flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:16px 0 12px}
   .flow-part{
     border:1.5px solid var(--line);background:var(--bg-soft);color:var(--muted);
@@ -225,20 +241,13 @@
     .btn-stop{flex:1 1 110px}
   }
 </style>
-<meta name="theme-color" content="#0f8fd0" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="自分の声で英単語" />
-<link rel="manifest" href="manifest.webmanifest" />
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 </head>
 <body>
 <main class="wrap">
   <section class="intro" aria-labelledby="page-title">
     <span class="badge">試作です</span>
     <h1 id="page-title">英語 <span class="arrow">→</span> 自分の声 <span class="arrow">→</span> 日本語</h1>
-    <p class="lead">見本の5語で試す版です。単語も教科書のページも見本です。</p>
+    <p class="lead">見本の7語で試す版です。単語も教科書のページも見本です。</p>
     <div class="steps" aria-label="使い方">
       <div class="step"><b>1</b> 英語を聞く</div>
       <div class="step"><b>2</b> 自分の声を録る</div>
@@ -248,12 +257,16 @@
 
   <section class="toolbar" aria-label="まとめて聞く">
     <div class="progress-row">
-      <div class="progress-text" id="progressText">録音済み 0/5語</div>
+      <div class="progress-text" id="progressText">録音済み 0/7語</div>
       <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
       <div class="partial-text" id="partialText"></div>
     </div>
+    <div class="unit-row">
+      <label class="unit-label" for="unitSelect">ユニット</label>
+      <select class="unit-select" id="unitSelect" aria-label="ユニットを選ぶ"></select>
+    </div>
     <div class="play-all-row">
-      <button class="btn btn-all" id="playAllBtn" type="button">▶ 全部セットで聞く</button>
+      <button class="btn btn-all" id="playAllBtn" type="button">▶ 全部まとめて聞く</button>
       <fieldset class="repeat" aria-label="1語をくり返す回数">
         <legend>くり返し</legend>
         <label><input type="radio" name="repeat" value="1" checked>1回</label>
@@ -299,7 +312,9 @@
     {id:"002", english:"textbooks", meaning:"教科書", katakana:"テキストブックス", page:"p.10", unit:"Unit 1", audio:"002-textbooks.mp3"},
     {id:"003", english:"Let's go!", meaning:"行こう！", katakana:"レッツゴー", page:"p.11", unit:"Unit 1", audio:"003-lets-go.mp3"},
     {id:"004", english:"notebook", meaning:"ノート", katakana:"ノートブック", page:"p.12", unit:"Unit 1", audio:"004-notebook.mp3"},
-    {id:"005", english:"Thank you.", meaning:"ありがとう", katakana:"サンキュー", page:"p.13", unit:"Unit 1", audio:"005-thank-you.mp3"}
+    {id:"005", english:"Thank you.", meaning:"ありがとう", katakana:"サンキュー", page:"p.13", unit:"Unit 1", audio:"005-thank-you.mp3"},
+    {id:"006", english:"go", meaning:"行く", katakana:"ゴー", page:"p.14", unit:"Unit 2", audio:"006-go.mp3"},
+    {id:"007", english:"went", meaning:"行った", katakana:"ウェント", page:"p.14", unit:"Unit 2", audio:"007-went.mp3"}
   ];
   var SLOTS = [
     {key:"katakana", label:"カタカナ発音", flow:"自分のカタカナ"},
@@ -319,6 +334,7 @@
   var progressText = document.getElementById("progressText");
   var progressFill = document.getElementById("progressFill");
   var partialText = document.getElementById("partialText");
+  var unitSelect = document.getElementById("unitSelect");
   var playAllBtn = document.getElementById("playAllBtn");
   var stopBtn = document.getElementById("stopBtn");
   var diagnosticText = document.getElementById("diagnosticText");
@@ -328,6 +344,7 @@
   var dbPromise = null;
   var storageAvailable = false;
 
+  var selectedUnit = "all"; // "all" or a unit name from ITEMS
   var recordingState = null; // {itemId, slot, recorder, stream, chunks, startedAt, timer, autoStop}
   var playbackState = null;  // {token, audio, objectUrl, itemId, part}
   var playbackToken = 0;
@@ -407,6 +424,33 @@
     return idbRequest("readwrite", function(store){ return store.delete(key); });
   }
 
+  /* ---------- Units ---------- */
+  function unitsInOrder(){
+    var units = [];
+    ITEMS.forEach(function(item){
+      if (item.unit && units.indexOf(item.unit) === -1) units.push(item.unit);
+    });
+    return units;
+  }
+  function scopedItems(){
+    if (selectedUnit === "all") return ITEMS.slice();
+    return ITEMS.filter(function(item){ return item.unit === selectedUnit; });
+  }
+  function buildUnitOptions(){
+    var all = document.createElement("option");
+    all.value = "all";
+    all.textContent = "すべて（" + ITEMS.length + "語）";
+    unitSelect.appendChild(all);
+    unitsInOrder().forEach(function(unit){
+      var count = ITEMS.filter(function(item){ return item.unit === unit; }).length;
+      var opt = document.createElement("option");
+      opt.value = unit;
+      opt.textContent = unit + "（" + count + "語）";
+      unitSelect.appendChild(opt);
+    });
+    unitSelect.value = selectedUnit;
+  }
+
   /* ---------- Cards ---------- */
   function buildCards(){
     ITEMS.forEach(function(item){
@@ -420,8 +464,8 @@
           '<span class="page">教科書 ' + item.page + '<br>' + item.unit + '</span>' +
         '</div>' +
         '<h2 class="english"></h2>' +
-        '<p class="meaning"></p>' +
         '<p class="katakana"></p>' +
+        '<p class="meaning"></p>' +
         '<div class="flow" aria-hidden="true">' +
           '<span class="flow-part" data-part="native">英語</span><span class="flow-arrow">→</span>' +
           '<span class="flow-part" data-part="katakana">自分のカタカナ</span><span class="flow-arrow">→</span>' +
@@ -443,8 +487,8 @@
         '</div>' +
         '<p class="now" aria-live="polite"></p>';
       card.querySelector(".english").textContent = item.english;
-      card.querySelector(".meaning").textContent = item.meaning;
       card.querySelector(".katakana").textContent = "カタカナで言うと：" + item.katakana;
+      card.querySelector(".meaning").textContent = item.meaning;
       cardsEl.appendChild(card);
 
       var refs = {
@@ -502,11 +546,24 @@
     var partial = partialCount();
     progressText.textContent = "録音済み " + done + "/" + ITEMS.length + "語";
     progressFill.style.width = Math.round(done / ITEMS.length * 100) + "%";
-    partialText.textContent = partial ? "あと少し：" + partial + "語" : (done === ITEMS.length ? "全部できました！" : "");
+    var progressNote = partial ? "あと少し：" + partial + "語" : (done === ITEMS.length ? "全部できました！" : "");
+    if (selectedUnit !== "all"){
+      var scoped = scopedItems();
+      var scopedDone = scoped.filter(function(item){
+        return hasRecording(item.id,"katakana") && hasRecording(item.id,"japanese");
+      }).length;
+      var unitNote = selectedUnit + "は " + scopedDone + "/" + scoped.length + "語";
+      progressNote = progressNote ? unitNote + "・" + progressNote : unitNote;
+    }
+    partialText.textContent = progressNote;
 
     var isRecording = !!recordingState;
     var isPlaying = !!playbackState;
+    playAllBtn.textContent = selectedUnit === "all"
+      ? "▶ 全部まとめて聞く"
+      : "▶ " + selectedUnit + "をまとめて聞く";
     playAllBtn.disabled = isRecording || isPlaying;
+    unitSelect.disabled = isRecording || isPlaying;
     stopBtn.disabled = !isPlaying;
     document.querySelectorAll('input[name="repeat"]').forEach(function(input){
       input.disabled = isRecording || isPlaying;
@@ -514,6 +571,7 @@
 
     ITEMS.forEach(function(item){
       var refs = cardRefs[item.id];
+      refs.card.style.display = (selectedUnit === "all" || item.unit === selectedUnit) ? "" : "none";
       var thisRecording = isRecording && recordingState.itemId === item.id;
       var thisPlaying = isPlaying && playbackState.itemId === item.id;
       refs.card.classList.toggle("recording", thisRecording);
@@ -738,6 +796,7 @@
     if (playbackState){
       var state = playbackState;
       playbackState = null;
+      if (state.timer) clearTimeout(state.timer);
       if (state.audio){
         try { state.audio.pause(); } catch(e){}
         state.audio.removeAttribute("src");
@@ -782,6 +841,27 @@
     });
   }
 
+  // 未録音のところは無音にする。その間、声に出して言えるように
+  // カードのその部分を光らせて「（未録音）」と出す。
+  function playSilence(item, slot, token){
+    return new Promise(function(resolve){
+      if (token !== playbackToken){ resolve(false); return; }
+      var state = {
+        token:token, audio:null, objectUrl:null, timer:null,
+        itemId:item.id, part:slot,
+        partLabel:"（未録音）" + slotLabel(slot) + "：声に出して言ってみよう",
+        resolve:resolve
+      };
+      playbackState = state;
+      updateUI();
+      state.timer = setTimeout(function(){
+        if (playbackState === state) playbackState = null;
+        updateUI();
+        resolve(true);
+      }, 1200);
+    });
+  }
+
   function playNative(item, token){
     return playSource(AUDIO_BASE + item.audio, null, item, "native",
       "再生中：英語「" + item.english + "」", token);
@@ -811,16 +891,17 @@
   }
 
   function playSetSequence(item, token){
-    var parts = [{kind:"native"}];
-    if (hasRecording(item.id,"katakana")) parts.push({kind:"katakana"});
-    if (hasRecording(item.id,"japanese")) parts.push({kind:"japanese"});
+    // 録音がなくても飛ばさない：英語 → 自分のカタカナ（なければ無音）
+    // → 自分の日本語（なければ無音）の3つを必ず流す。
+    var parts = [{kind:"native"}, {kind:"katakana"}, {kind:"japanese"}];
     var chain = Promise.resolve(true);
     parts.forEach(function(part, index){
       chain = chain.then(function(prevOk){
         if (token !== playbackToken) return false;
-        var play = part.kind === "native"
-          ? playNative(item, token)
-          : playRecording(item, part.kind, token);
+        var play;
+        if (part.kind === "native") play = playNative(item, token);
+        else if (hasRecording(item.id, part.kind)) play = playRecording(item, part.kind, token);
+        else play = playSilence(item, part.kind, token);
         return play.then(function(ok){
           if (token !== playbackToken) return false;
           if (index < parts.length - 1){
@@ -838,7 +919,7 @@
     if (!hasRecording(item.id,"katakana")) missing.push("カタカナ発音");
     if (!hasRecording(item.id,"japanese")) missing.push("日本語");
     if (!missing.length) return "";
-    return missing.join("と") + "はまだ録音されていないので、飛ばしました。";
+    return missing.join("と") + "はまだ録音されていないので、無音になります。その間に声に出して言ってみよう。";
   }
 
   function playSet(item, announceMissing){
@@ -857,17 +938,16 @@
 
   function playAll(){
     if (recordingState || playbackState) return;
-    var targets = ITEMS.filter(function(item){
-      return hasRecording(item.id,"katakana") || hasRecording(item.id,"japanese");
-    });
-    if (!targets.length){
-      showMessage("まず、どれか1語の声を録ってください。録れた語から順番に流れます。");
-      return;
-    }
+    // 録音が1つもなくても、そのユニットの英語をすべて流す。
+    // 未録音のところは無音になる（playSetSequence 参照）。
+    var targets = scopedItems();
+    if (!targets.length) return;
     var repeatInput = document.querySelector('input[name="repeat"]:checked');
     var repeat = repeatInput ? parseInt(repeatInput.value, 10) : 1;
     var token = ++playbackToken;
-    showMessage("録音済みの" + targets.length + "語を、教科書の順番で流します。");
+    showMessage(selectedUnit === "all"
+      ? "全部で" + targets.length + "語を、教科書の順番で流します。未録音のところは無音になります。"
+      : selectedUnit + "の" + targets.length + "語を、教科書の順番で流します。未録音のところは無音になります。");
     var chain = Promise.resolve(true);
     targets.forEach(function(item, itemIndex){
       for (var r=0;r<repeat;r++){
@@ -893,14 +973,22 @@
     chain.then(function(){
       if (token !== playbackToken) return;
       playbackState = null;
-      showMessage("全部聞き終わりました。", "success");
+      showMessage(selectedUnit === "all" ? "全部聞き終わりました。" : selectedUnit + "を聞き終わりました。", "success");
       updateUI();
     });
   }
 
+  unitSelect.addEventListener("change", function(){
+    selectedUnit = unitSelect.value;
+    showMessage(selectedUnit === "all"
+      ? "すべての" + ITEMS.length + "語を表示しています。"
+      : selectedUnit + "の" + scopedItems().length + "語を表示しています。");
+    updateUI();
+  });
   playAllBtn.addEventListener("click", playAll);
   stopBtn.addEventListener("click", function(){ stopPlayback(true); });
 
+  buildUnitOptions();
   buildCards();
   updateUI();
   updateDiagnostic();
