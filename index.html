@@ -122,10 +122,11 @@
     background:var(--toolbar);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
     border-bottom:1.5px solid var(--line);
   }
-  /* ユニット → くり返し → 再生 → 止める を1行に収める */
+  /* ユニット → 繰り返し回数 → 再生/一時停止 → 止める を1行に収める。
+     繰り返し回数を広げた分、ユニット側を狭くする。 */
   .control-row{
     display:grid;gap:8px;align-items:stretch;
-    grid-template-columns:minmax(0,1.2fr) 104px minmax(0,1fr) 122px;
+    grid-template-columns:minmax(0,1fr) 184px 160px 122px;
   }
   .unit-select,.repeat-select{
     width:100%;min-width:0;min-height:54px;border-radius:16px;
@@ -134,9 +135,11 @@
   }
   .unit-select{
     border:2.5px solid var(--sky);font-size:1.08rem;padding:10px 8px 10px 14px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .repeat-select{
-    border:2px solid var(--line);font-size:1.02rem;padding:10px 4px 10px 12px;
+    border:2px solid var(--line);font-size:1rem;padding:10px 4px 10px 12px;
+    letter-spacing:-.02em;white-space:nowrap;
   }
   .unit-select:focus-visible,.repeat-select:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
   .unit-select:disabled,.repeat-select:disabled{cursor:not-allowed;opacity:.48}
@@ -281,17 +284,17 @@
     .steps{grid-template-columns:1fr;gap:8px}
     .step{text-align:left;display:flex;gap:10px;align-items:center}
     .step b{display:inline}
-    .toolbar{margin-left:0;margin-right:0}
+    .toolbar{margin-left:-10px;margin-right:-10px;padding-left:6px;padding-right:6px}
     .card{padding:17px 15px;border-radius:24px;scroll-margin-top:160px}
     .voice-buttons{grid-template-columns:94px 1fr}
     .voice-buttons .btn{font-size:1rem;padding:10px 8px}
     .voice-buttons .btn-record{font-size:.94rem;letter-spacing:-.03em}
     .voice-label{font-size:1.08rem}
-    /* スマホでも1行：ユニット / くり返し / 再生 / 止める */
-    .control-row{gap:5px;grid-template-columns:minmax(0,1fr) 64px 74px 82px}
-    .unit-select{font-size:.88rem;padding:8px 2px 8px 9px;border-radius:14px}
-    .repeat-select{font-size:.95rem;padding:8px 2px 8px 9px;border-radius:14px}
-    .control-row .btn{font-size:.96rem;padding:9px 4px}
+    /* スマホでも1行：ユニット / 繰り返し回数 / 再生・一時停止 / 止める */
+    .control-row{gap:4px;grid-template-columns:minmax(0,1fr) 128px 76px 58px}
+    .unit-select{font-size:.76rem;padding:8px 0 8px 6px;border-radius:14px;letter-spacing:-.03em}
+    .repeat-select{font-size:.73rem;padding:8px 0 8px 5px;border-radius:14px;letter-spacing:-.04em}
+    .control-row .btn{font-size:.83rem;padding:9px 1px;letter-spacing:-.03em}
   }
 </style>
 </head>
@@ -313,11 +316,11 @@
     <div class="control-row">
       <label class="sr-only" for="unitSelect">ユニット</label>
       <select class="unit-select" id="unitSelect" aria-label="ユニットを選ぶ"></select>
-      <label class="sr-only" for="repeatSelect">くり返し</label>
-      <select class="repeat-select" id="repeatSelect" aria-label="1語をくり返す回数">
-        <option value="1">1回</option>
-        <option value="2" selected>2回</option>
-        <option value="3">3回</option>
+      <label class="sr-only" for="repeatSelect">繰り返し回数</label>
+      <select class="repeat-select" id="repeatSelect" aria-label="繰り返し回数">
+        <option value="1">繰り返し回数：１回</option>
+        <option value="2" selected>繰り返し回数：２回</option>
+        <option value="3">繰り返し回数：３回</option>
       </select>
       <button class="btn btn-all" id="playAllBtn" type="button" title="すべてをまとめて聞く" aria-label="すべてをまとめて聞く">▶ 再生</button>
       <button class="btn btn-stop" id="stopBtn" type="button" disabled>■ 止める</button>
@@ -414,6 +417,9 @@
   var micPermissionState = "";
   var playbackState = null;  // {token, audio, objectUrl, itemId, part}
   var sequenceActive = false; // セット/まとめて再生の全体（音と音のすき間も含む）
+  var groupPlaybackActive = false; // ユニットまとめて再生中（一時停止中も含む）
+  var groupPaused = false; // まとめて再生の一時停止中
+  var pauseResolvers = []; // 一時停止が解けるのを待っている続きの処理
   var playbackToken = 0;
 
   function keyFor(itemId, slot){ return itemId + ":" + slot; }
@@ -428,8 +434,30 @@
     messageEl.textContent = text || "";
     messageEl.className = "message" + (text ? " show" : "") + (kind ? " " + kind : "");
   }
-  function sleep(ms){
-    return new Promise(function(resolve){ setTimeout(resolve, ms); });
+  // 一時停止中は進まない待ち時間。音と音のすき間でも、その場で止まれる。
+  function sleep(ms, token){
+    return new Promise(function(resolve){
+      var remaining = ms;
+      var last = Date.now();
+      function tick(){
+        if (token !== undefined && token !== playbackToken){ resolve(); return; }
+        var now = Date.now();
+        if (!groupPaused) remaining -= (now - last);
+        last = now;
+        if (remaining <= 0){ resolve(); return; }
+        setTimeout(tick, Math.min(50, remaining));
+      }
+      setTimeout(tick, Math.min(50, ms));
+    });
+  }
+  function flushPauseResolvers(){
+    var resolvers = pauseResolvers;
+    pauseResolvers = [];
+    resolvers.forEach(function(resolve){ resolve(); });
+  }
+  function waitWhilePaused(token){
+    if (!groupPaused || token !== playbackToken) return Promise.resolve();
+    return new Promise(function(resolve){ pauseResolvers.push(resolve); });
   }
   function formatTime(ms){
     var sec = Math.max(0, Math.floor(ms/1000));
@@ -640,15 +668,24 @@
     var isRecording = !!recordingState;
     var isPlaying = !!playbackState;
     var isBusy = isRecording || isPlaying || sequenceActive || micAcquiring;
-    var playLabel = selectedUnit === "all"
-      ? "すべてをまとめて聞く"
-      : selectedUnit + "をまとめて聞く";
+    var groupPlaying = groupPlaybackActive && !groupPaused;
+    playAllBtn.textContent = groupPlaying ? "⏸ 一時停止" : "▶ 再生";
+    var playLabel = groupPlaying
+      ? "一時停止する"
+      : groupPlaybackActive
+        ? "続きから再生する"
+        : selectedUnit === "all"
+          ? "すべてをまとめて聞く"
+          : selectedUnit + "をまとめて聞く";
     playAllBtn.title = playLabel;
     playAllBtn.setAttribute("aria-label", playLabel);
-    playAllBtn.disabled = isBusy;
+    // まとめて再生中（一時停止中も）は、このボタンで一時停止／再開できる。
+    // ユニットと繰り返し回数は、再生・一時停止の間は変えられない（止めてから変える）。
+    playAllBtn.disabled = isRecording || micAcquiring ||
+      (!groupPlaybackActive && (isPlaying || sequenceActive));
     unitSelect.disabled = isBusy;
     repeatSelect.disabled = isBusy;
-    stopBtn.disabled = !(isPlaying || sequenceActive);
+    stopBtn.disabled = !(isPlaying || sequenceActive || groupPlaybackActive);
     var micLive = micStreamIsLive(cachedMicStream);
     micStopBtn.disabled = !micLive || isRecording || micAcquiring;
     micStopBtn.classList.toggle("is-live", micLive);
@@ -706,7 +743,8 @@
       if (thisRecording){
         refs.now.textContent = "録音中：" + slotLabel(recordingState.slot) + "（もう一度押すと止まります）";
       } else if (thisPlaying){
-        refs.now.textContent = playbackState.partLabel || "再生中…";
+        refs.now.textContent = (groupPaused ? "一時停止中：" : "") +
+          (playbackState.partLabel || "再生中…");
       } else if (!isBusy){
         refs.now.textContent = "";
       }
@@ -998,6 +1036,9 @@
   function stopPlayback(showStopped){
     playbackToken++;
     sequenceActive = false;
+    groupPlaybackActive = false;
+    groupPaused = false;
+    flushPauseResolvers();
     if (playbackState){
       var state = playbackState;
       playbackState = null;
@@ -1060,11 +1101,29 @@
       };
       playbackState = state;
       updateUI();
-      state.timer = setTimeout(function(){
+      // 無音の間も一時停止できるよう、残り時間を数えながら待つ。
+      var remaining = 1200;
+      var last = Date.now();
+      var settled = false;
+      function finish(ok){
+        if (settled) return;
+        settled = true;
+        if (state.timer) clearTimeout(state.timer);
         if (playbackState === state) playbackState = null;
         updateUI();
-        resolve(true);
-      }, 1200);
+        resolve(ok);
+      }
+      state.resolve = function(ok){ finish(ok); };
+      function tick(){
+        if (settled) return;
+        if (token !== playbackToken){ finish(false); return; }
+        var now = Date.now();
+        if (!groupPaused) remaining -= (now - last);
+        last = now;
+        if (remaining <= 0){ finish(true); return; }
+        state.timer = setTimeout(tick, Math.min(50, remaining));
+      }
+      state.timer = setTimeout(tick, 50);
     });
   }
 
@@ -1090,7 +1149,7 @@
   }
 
   function playNativeOnly(item){
-    if (recordingState || playbackState) return;
+    if (recordingState || playbackState || sequenceActive) return;
     showMessage("");
     var token = ++playbackToken;
     playNative(item, token).then(function(ok){
@@ -1102,7 +1161,7 @@
   }
 
   function playOwnOnly(item, slot){
-    if (recordingState || playbackState) return;
+    if (recordingState || playbackState || sequenceActive) return;
     if (!hasRecording(item.id, slot)) return;
     showMessage("");
     var token = ++playbackToken;
@@ -1122,18 +1181,20 @@
     var chain = Promise.resolve(true);
     parts.forEach(function(part, index){
       chain = chain.then(function(prevOk){
-        if (token !== playbackToken) return false;
-        var play;
-        if (part.kind === "native") play = playNative(item, token);
-        else if (hasRecording(item.id, part.kind)) play = playRecording(item, part.kind, token);
-        else if (part.kind === "katakana") play = playNativeAgain(item, token);
-        else play = playSilence(item, part.kind, token);
-        return play.then(function(ok){
+        return waitWhilePaused(token).then(function(){
           if (token !== playbackToken) return false;
-          if (index < parts.length - 1){
-            return sleep(500).then(function(){ return ok; });
-          }
-          return ok;
+          var play;
+          if (part.kind === "native") play = playNative(item, token);
+          else if (hasRecording(item.id, part.kind)) play = playRecording(item, part.kind, token);
+          else if (part.kind === "katakana") play = playNativeAgain(item, token);
+          else play = playSilence(item, part.kind, token);
+          return play.then(function(ok){
+            if (token !== playbackToken) return false;
+            if (index < parts.length - 1){
+              return sleep(500, token).then(function(){ return ok; });
+            }
+            return ok;
+          });
         });
       });
     });
@@ -1178,48 +1239,100 @@
     var repeat = parseInt(repeatSelect.value, 10) || 2;
     var token = ++playbackToken;
     sequenceActive = true;
+    groupPlaybackActive = true;
+    groupPaused = false;
     showMessage(selectedUnit === "all"
       ? "すべて" + targets.length + "語を、1語ずつ" + repeat + "回、教科書の順番で流します。英語（自分の声）が未録音のところは英語をもう一度、日本語（自分の声）が未録音のところは無音になります。"
       : selectedUnit + "の" + targets.length + "語を、1語ずつ" + repeat + "回、教科書の順番で流します。英語（自分の声）が未録音のところは英語をもう一度、日本語（自分の声）が未録音のところは無音になります。");
+    updateUI();
     var chain = Promise.resolve(true);
     targets.forEach(function(item, itemIndex){
       for (var r=0;r<repeat;r++){
         (function(item, itemIndex, r){
           chain = chain.then(function(){
-            if (token !== playbackToken) return false;
-            var refs = cardRefs[item.id];
-            if (refs && refs.card.scrollIntoView){
-              refs.card.scrollIntoView({behavior:"smooth", block:"center"});
-            }
-            return playSetSequence(item, token).then(function(ok){
+            return waitWhilePaused(token).then(function(){
               if (token !== playbackToken) return false;
-              var lastRepeat = r === repeat - 1;
-              var lastItem = itemIndex === targets.length - 1;
-              if (!lastRepeat) return sleep(700).then(function(){ return ok; });
-              if (!lastItem) return sleep(900).then(function(){ return ok; });
-              return ok;
+              var refs = cardRefs[item.id];
+              if (refs && refs.card.scrollIntoView){
+                refs.card.scrollIntoView({behavior:"smooth", block:"center"});
+              }
+              return playSetSequence(item, token).then(function(ok){
+                if (token !== playbackToken) return false;
+                var lastRepeat = r === repeat - 1;
+                var lastItem = itemIndex === targets.length - 1;
+                if (!lastRepeat) return sleep(700, token).then(function(){ return ok; });
+                if (!lastItem) return sleep(900, token).then(function(){ return ok; });
+                return ok;
+              });
             });
           });
         })(item, itemIndex, r);
       }
     });
     chain.then(function(){
+      return waitWhilePaused(token);
+    }).then(function(){
       if (token !== playbackToken) return;
       sequenceActive = false;
+      groupPlaybackActive = false;
+      groupPaused = false;
       playbackState = null;
       showMessage(selectedUnit === "all" ? "全部聞き終わりました。" : selectedUnit + "を聞き終わりました。", "success");
       updateUI();
     });
   }
 
+  // 再生ボタン：止まっているときは再生、流れているときは一時停止、
+  // 一時停止中は同じ単語・同じところから続きを流す。
+  function toggleGroupPause(){
+    if (!groupPlaybackActive) return;
+    if (!groupPaused){
+      groupPaused = true;
+      if (playbackState && playbackState.audio &&
+          !playbackState.audio.paused && !playbackState.audio.ended){
+        try { playbackState.audio.pause(); } catch(e){}
+      }
+      showMessage("一時停止中です。「▶ 再生」を押すと、続きから流します。");
+      updateUI();
+    } else {
+      groupPaused = false;
+      flushPauseResolvers();
+      if (playbackState && playbackState.audio &&
+          playbackState.audio.paused && !playbackState.audio.ended){
+        var p = null;
+        try { p = playbackState.audio.play(); } catch(e){}
+        if (p && typeof p.catch === "function"){
+          p.catch(function(){
+            if (!groupPlaybackActive) return;
+            groupPaused = true;
+            showMessage("再生を再開できませんでした。もう一度「▶ 再生」を押してください。", "error");
+            updateUI();
+          });
+        }
+      }
+      showMessage("再生中です。「⏸ 一時停止」を押すと、その場で止まります。");
+      updateUI();
+    }
+  }
+  function onPlayAllButton(){
+    if (groupPlaybackActive){ toggleGroupPause(); return; }
+    playAll();
+  }
+
   unitSelect.addEventListener("change", function(){
+    // 再生・一時停止中は選べない作りだが、万一変わったら古い続きは流さず止める。
+    if (groupPlaybackActive || sequenceActive) stopPlayback(false);
     selectedUnit = unitSelect.value;
     showMessage(selectedUnit === "all"
       ? "すべての" + ITEMS.length + "語を表示しています。"
       : selectedUnit + "の" + scopedItems().length + "語を表示しています。");
     updateUI();
   });
-  playAllBtn.addEventListener("click", playAll);
+  repeatSelect.addEventListener("change", function(){
+    if (groupPlaybackActive || sequenceActive) stopPlayback(false);
+    updateUI();
+  });
+  playAllBtn.addEventListener("click", onPlayAllButton);
   stopBtn.addEventListener("click", function(){ stopPlayback(true); });
   micStopBtn.addEventListener("click", stopMic);
   window.addEventListener("pagehide", function(){
