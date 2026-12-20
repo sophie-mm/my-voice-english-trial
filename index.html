@@ -106,7 +106,7 @@
     font-size:clamp(1.65rem,6vw,2.55rem);line-height:1.22;letter-spacing:.01em;
   }
   h1 .arrow{color:var(--coral-dark);white-space:nowrap}
-  .lead{position:relative;z-index:1;margin:0;color:var(--muted);font-weight:650}
+  h1 .hseg{white-space:nowrap}
   .steps{
     position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;
   }
@@ -122,21 +122,24 @@
     background:var(--toolbar);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
     border-bottom:1.5px solid var(--line);
   }
-  .progress-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .progress-text{font-weight:900;font-size:1.05rem;white-space:nowrap}
-  .progress-track{flex:1 1 150px;height:14px;background:var(--sky-soft);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
-  .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--mint));border-radius:999px;transition:width .35s ease}
-  .partial-text{color:var(--muted);font-size:.92rem;font-weight:700}
-  .unit-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
-  .unit-label{font-weight:900;font-size:1.05rem;white-space:nowrap}
-  .unit-select{
-    flex:1 1 200px;min-height:56px;border:2.5px solid var(--sky);border-radius:16px;
-    background:var(--card);color:var(--ink);font-size:1.12rem;font-weight:900;
-    padding:10px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  /* ユニット → くり返し → 再生 → 止める を1行に収める */
+  .control-row{
+    display:grid;gap:8px;align-items:stretch;
+    grid-template-columns:minmax(0,1.2fr) 104px minmax(0,1fr) 122px;
   }
-  .unit-select:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
-  .unit-select:disabled{cursor:not-allowed;opacity:.48}
-  .play-all-row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin-top:10px}
+  .unit-select,.repeat-select{
+    width:100%;min-width:0;min-height:54px;border-radius:16px;
+    background:var(--card);color:var(--ink);font-weight:900;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .unit-select{
+    border:2.5px solid var(--sky);font-size:1.08rem;padding:10px 8px 10px 14px;
+  }
+  .repeat-select{
+    border:2px solid var(--line);font-size:1.02rem;padding:10px 4px 10px 12px;
+  }
+  .unit-select:focus-visible,.repeat-select:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .unit-select:disabled,.repeat-select:disabled{cursor:not-allowed;opacity:.48}
   .btn{
     border:0;border-radius:999px;padding:11px 18px;font-weight:900;line-height:1.25;
     display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;
@@ -144,26 +147,13 @@
     -webkit-tap-highlight-color:transparent;touch-action:manipulation;
   }
   .btn:not(:disabled):active{transform:scale(.98)}
-  .btn-all{flex:1 1 220px;background:var(--mint);color:#fff;font-size:1.08rem;box-shadow:0 6px 16px rgba(21,154,120,.28)}
+  .btn-all{background:var(--mint);color:#fff;font-size:1.08rem;box-shadow:0 6px 16px rgba(21,154,120,.28);white-space:nowrap}
   @media (prefers-color-scheme: dark){.btn-all{color:#06251d}}
-  .btn-stop{background:var(--ink);color:var(--bg-soft);min-width:104px}
-  .repeat{
-    display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);
-    border-radius:999px;padding:5px;
+  .btn-stop{background:var(--ink);color:var(--bg-soft);white-space:nowrap}
+  .recorded-count{
+    margin:16px 0 0;text-align:center;color:var(--muted);
+    font-size:.86rem;font-weight:700;
   }
-  .repeat legend{float:left;padding:0 4px 0 8px;font-weight:850;color:var(--muted);font-size:.92rem}
-  fieldset.repeat{margin:0}
-  .repeat label{
-    min-height:42px;display:inline-flex;align-items:center;justify-content:center;
-    padding:7px 14px;border-radius:999px;font-weight:900;cursor:pointer;color:var(--muted);
-  }
-  .repeat input{
-    appearance:none;-webkit-appearance:none;width:19px;height:19px;flex:0 0 auto;margin:0 7px 0 0;
-    border:2.5px solid currentColor;border-radius:50%;background:transparent;cursor:pointer;
-  }
-  .repeat input:checked{background:radial-gradient(circle,currentColor 0 42%,transparent 48%)}
-  .repeat label:has(input:checked){background:var(--yellow);color:#4a3500}
-  .repeat label:has(input:focus-visible){outline:3px solid var(--sky);outline-offset:2px}
   .message{
     display:none;margin-top:12px;border-radius:18px;padding:12px 15px;font-weight:750;
     background:var(--yellow-soft);border:1.5px solid var(--yellow);color:var(--ink);
@@ -175,7 +165,7 @@
   @media (min-width:760px){.cards{grid-template-columns:1fr 1fr}.card:last-child{grid-column:1/-1}}
   .card{
     background:var(--card);border:2.5px solid var(--line);border-radius:28px;
-    box-shadow:var(--shadow);padding:20px;scroll-margin-top:170px;
+    box-shadow:var(--shadow);padding:20px;scroll-margin-top:150px;
     transition:border-color .2s ease,box-shadow .2s ease;
   }
   .card.playing{border-color:var(--mint);box-shadow:0 0 0 4px var(--mint-soft),var(--shadow)}
@@ -292,13 +282,16 @@
     .step{text-align:left;display:flex;gap:10px;align-items:center}
     .step b{display:inline}
     .toolbar{margin-left:0;margin-right:0}
-    .card{padding:17px 15px;border-radius:24px;scroll-margin-top:190px}
+    .card{padding:17px 15px;border-radius:24px;scroll-margin-top:160px}
     .voice-buttons{grid-template-columns:94px 1fr}
     .voice-buttons .btn{font-size:1rem;padding:10px 8px}
     .voice-buttons .btn-record{font-size:.94rem;letter-spacing:-.03em}
     .voice-label{font-size:1.08rem}
-    .repeat{flex:1 1 100%;justify-content:center}
-    .btn-stop{flex:1 1 110px}
+    /* スマホでも1行：ユニット / くり返し / 再生 / 止める */
+    .control-row{gap:5px;grid-template-columns:minmax(0,1fr) 64px 74px 82px}
+    .unit-select{font-size:.88rem;padding:8px 2px 8px 9px;border-radius:14px}
+    .repeat-select{font-size:.95rem;padding:8px 2px 8px 9px;border-radius:14px}
+    .control-row .btn{font-size:.96rem;padding:9px 4px}
   }
 </style>
 </head>
@@ -306,8 +299,7 @@
 <main class="wrap">
   <section class="intro" aria-labelledby="page-title">
     <span class="badge">試作です</span>
-    <h1 id="page-title">英語 <span class="arrow">→</span> 自分の声 <span class="arrow">→</span> 日本語</h1>
-    <p class="lead">見本の7語で試す版です。単語も教科書のページも見本です。</p>
+    <h1 id="page-title"><span class="hseg">英語</span> <span class="arrow">→</span> <span class="hseg">英語(自分の声)</span> <span class="arrow">→</span> <span class="hseg">日本語(自分の声)</span></h1>
     <div class="steps" aria-label="使い方">
       <div class="step"><b>1</b> 英語を聞く</div>
       <div class="step"><b>2</b> 自分で発音して登録する</div>
@@ -318,22 +310,16 @@
   <p class="file-notice" id="fileNotice" hidden>これはファイルで開いています。マイク許可が毎回出ることがあります。本番はGitHub Pagesのアドレスで開いてください。録音もこのファイル用に保存され、GitHub版には引き継がれません。この版では、画面を開いている間は、最初の登録で1回だけ許可を聞く作りにしています。</p>
 
   <section class="toolbar" aria-label="まとめて聞く">
-    <div class="progress-row">
-      <div class="progress-text" id="progressText">録音済み 0/7語</div>
-      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
-      <div class="partial-text" id="partialText"></div>
-    </div>
-    <div class="unit-row">
-      <label class="unit-label" for="unitSelect">ユニット</label>
+    <div class="control-row">
+      <label class="sr-only" for="unitSelect">ユニット</label>
       <select class="unit-select" id="unitSelect" aria-label="ユニットを選ぶ"></select>
-    </div>
-    <div class="play-all-row">
-      <button class="btn btn-all" id="playAllBtn" type="button">▶ 全部まとめて聞く</button>
-      <fieldset class="repeat" aria-label="1語をくり返す回数">
-        <legend>くり返し</legend>
-        <label><input type="radio" name="repeat" value="1" checked>1回</label>
-        <label><input type="radio" name="repeat" value="3">3回</label>
-      </fieldset>
+      <label class="sr-only" for="repeatSelect">くり返し</label>
+      <select class="repeat-select" id="repeatSelect" aria-label="1語をくり返す回数">
+        <option value="1">1回</option>
+        <option value="2" selected>2回</option>
+        <option value="3">3回</option>
+      </select>
+      <button class="btn btn-all" id="playAllBtn" type="button" title="すべてをまとめて聞く" aria-label="すべてをまとめて聞く">▶ 再生</button>
       <button class="btn btn-stop" id="stopBtn" type="button" disabled>■ 止める</button>
     </div>
     <div class="message" id="message" role="status" aria-live="polite"></div>
@@ -368,6 +354,8 @@
       <span id="micStateText">マイクはまだつないでいません。</span>
     </div>
   </footer>
+
+  <p class="recorded-count" id="recordedCount">録音済み 0/7語</p>
 </main>
 
 <button class="mic-fab" id="micStopBtn" type="button" disabled aria-label="マイクは停止中です"><span class="mic-dot" aria-hidden="true"></span><span id="micFabLabel">マイク停止中</span></button>
@@ -401,10 +389,9 @@
 
   var cardsEl = document.getElementById("cards");
   var messageEl = document.getElementById("message");
-  var progressText = document.getElementById("progressText");
-  var progressFill = document.getElementById("progressFill");
-  var partialText = document.getElementById("partialText");
+  var recordedCount = document.getElementById("recordedCount");
   var unitSelect = document.getElementById("unitSelect");
+  var repeatSelect = document.getElementById("repeatSelect");
   var playAllBtn = document.getElementById("playAllBtn");
   var stopBtn = document.getElementById("stopBtn");
   var diagnosticText = document.getElementById("diagnosticText");
@@ -426,6 +413,7 @@
   var micAcquiring = false;
   var micPermissionState = "";
   var playbackState = null;  // {token, audio, objectUrl, itemId, part}
+  var sequenceActive = false; // セット/まとめて再生の全体（音と音のすき間も含む）
   var playbackToken = 0;
 
   function keyFor(itemId, slot){ return itemId + ":" + slot; }
@@ -637,31 +625,30 @@
   function updateUI(){
     var done = completeCount();
     var partial = partialCount();
-    progressText.textContent = "録音済み " + done + "/" + ITEMS.length + "語";
-    progressFill.style.width = Math.round(done / ITEMS.length * 100) + "%";
-    var progressNote = partial ? "あと少し：" + partial + "語" : (done === ITEMS.length ? "全部できました！" : "");
+    var countText = "録音済み " + done + "/" + ITEMS.length + "語";
+    if (partial) countText += "（あと少し：" + partial + "語）";
+    else if (done === ITEMS.length) countText += "（全部できました！）";
     if (selectedUnit !== "all"){
       var scoped = scopedItems();
       var scopedDone = scoped.filter(function(item){
         return hasRecording(item.id,"katakana") && hasRecording(item.id,"japanese");
       }).length;
-      var unitNote = selectedUnit + "は " + scopedDone + "/" + scoped.length + "語";
-      progressNote = progressNote ? unitNote + "・" + progressNote : unitNote;
+      countText += "・" + selectedUnit + "は " + scopedDone + "/" + scoped.length + "語";
     }
-    partialText.textContent = progressNote;
+    recordedCount.textContent = countText;
 
     var isRecording = !!recordingState;
     var isPlaying = !!playbackState;
-    var isBusy = isRecording || isPlaying || micAcquiring;
-    playAllBtn.textContent = selectedUnit === "all"
-      ? "▶ 全部まとめて聞く"
-      : "▶ " + selectedUnit + "をまとめて聞く";
+    var isBusy = isRecording || isPlaying || sequenceActive || micAcquiring;
+    var playLabel = selectedUnit === "all"
+      ? "すべてをまとめて聞く"
+      : selectedUnit + "をまとめて聞く";
+    playAllBtn.title = playLabel;
+    playAllBtn.setAttribute("aria-label", playLabel);
     playAllBtn.disabled = isBusy;
     unitSelect.disabled = isBusy;
-    stopBtn.disabled = !isPlaying;
-    document.querySelectorAll('input[name="repeat"]').forEach(function(input){
-      input.disabled = isBusy;
-    });
+    repeatSelect.disabled = isBusy;
+    stopBtn.disabled = !(isPlaying || sequenceActive);
     var micLive = micStreamIsLive(cachedMicStream);
     micStopBtn.disabled = !micLive || isRecording || micAcquiring;
     micStopBtn.classList.toggle("is-live", micLive);
@@ -1010,6 +997,7 @@
   /* ---------- Playback ---------- */
   function stopPlayback(showStopped){
     playbackToken++;
+    sequenceActive = false;
     if (playbackState){
       var state = playbackState;
       playbackState = null;
@@ -1058,8 +1046,9 @@
     });
   }
 
-  // 未録音のところは無音にする。その間、声に出して言えるように
-  // カードのその部分を光らせて「（未録音）」と出す。
+  // ③日本語（自分の声）が未録音のときだけ無音にする。その間、
+  // 声に出して言えるようにカードのその部分を光らせて「（未録音）」と出す。
+  // ②英語（自分の声）が未録音のときは無音にせず、英語をもう一度流す。
   function playSilence(item, slot, token){
     return new Promise(function(resolve){
       if (token !== playbackToken){ resolve(false); return; }
@@ -1079,9 +1068,14 @@
     });
   }
 
-  function playNative(item, token){
-    return playSource(AUDIO_BASE + item.audio, null, item, "native",
-      "再生中：英語「" + item.english + "」", token);
+  function playNative(item, token, part, partLabel){
+    return playSource(AUDIO_BASE + item.audio, null, item, part || "native",
+      partLabel || ("再生中：英語「" + item.english + "」"), token);
+  }
+  // ②英語（自分の声）が未録音なら、英語をもう一度流す。②の行を光らせる。
+  function playNativeAgain(item, token){
+    return playNative(item, token, "katakana",
+      "（未録音）もう一度英語を聞こう：「" + item.english + "」");
   }
   function playRecording(item, slot, token){
     var row = recordings[keyFor(item.id, slot)];
@@ -1121,8 +1115,9 @@
   }
 
   function playSetSequence(item, token){
-    // 録音がなくても飛ばさない：英語 → 自分のカタカナ（なければ無音）
-    // → 自分の日本語（なければ無音）の3つを必ず流す。
+    // 録音がなくても飛ばさない：英語 → 英語（自分の声。なければ英語をもう一度）
+    // → 日本語（自分の声。なければ無音）の3つを必ず流す。
+    // 何も録音していないときは 英語 → 英語 → 無音 になる。
     var parts = [{kind:"native"}, {kind:"katakana"}, {kind:"japanese"}];
     var chain = Promise.resolve(true);
     parts.forEach(function(part, index){
@@ -1131,6 +1126,7 @@
         var play;
         if (part.kind === "native") play = playNative(item, token);
         else if (hasRecording(item.id, part.kind)) play = playRecording(item, part.kind, token);
+        else if (part.kind === "katakana") play = playNativeAgain(item, token);
         else play = playSilence(item, part.kind, token);
         return play.then(function(ok){
           if (token !== playbackToken) return false;
@@ -1145,20 +1141,27 @@
   }
 
   function missingMessage(item){
-    var missing = [];
-    if (!hasRecording(item.id,"katakana")) missing.push("英語（自分の声）");
-    if (!hasRecording(item.id,"japanese")) missing.push("日本語（自分の声）");
-    if (!missing.length) return "";
-    return missing.join("と") + "はまだ登録されていないので、無音になります。その間に声に出して言ってみよう。";
+    var notes = [];
+    if (!hasRecording(item.id,"katakana")){
+      notes.push("英語（自分の声）はまだ登録されていないので、英語をもう一度聞きます");
+    }
+    if (!hasRecording(item.id,"japanese")){
+      notes.push("日本語（自分の声）はまだ登録されていないので、無音になります。その間に声に出して言ってみよう");
+    }
+    if (!notes.length) return "";
+    return notes.join("。") + "。";
   }
 
   function playSet(item, announceMissing){
-    if (recordingState || playbackState) return Promise.resolve(false);
+    if (recordingState || playbackState || sequenceActive) return Promise.resolve(false);
     var token = ++playbackToken;
+    sequenceActive = true;
     var msg = announceMissing ? missingMessage(item) : "";
     showMessage(msg);
+    updateUI();
     return playSetSequence(item, token).then(function(ok){
       if (token !== playbackToken) return false;
+      sequenceActive = false;
       playbackState = null;
       if (!ok && !msg) showMessage("再生できませんでした。もう一度押してください。", "error");
       updateUI();
@@ -1167,17 +1170,17 @@
   }
 
   function playAll(){
-    if (recordingState || playbackState) return;
+    if (recordingState || playbackState || sequenceActive) return;
     // 録音が1つもなくても、そのユニットの英語をすべて流す。
-    // 未録音のところは無音になる（playSetSequence 参照）。
+    // ②が未録音なら英語をもう一度、③が未録音なら無音（playSetSequence 参照）。
     var targets = scopedItems();
     if (!targets.length) return;
-    var repeatInput = document.querySelector('input[name="repeat"]:checked');
-    var repeat = repeatInput ? parseInt(repeatInput.value, 10) : 1;
+    var repeat = parseInt(repeatSelect.value, 10) || 2;
     var token = ++playbackToken;
+    sequenceActive = true;
     showMessage(selectedUnit === "all"
-      ? "全部で" + targets.length + "語を、教科書の順番で流します。未録音のところは無音になります。"
-      : selectedUnit + "の" + targets.length + "語を、教科書の順番で流します。未録音のところは無音になります。");
+      ? "すべて" + targets.length + "語を、1語ずつ" + repeat + "回、教科書の順番で流します。英語（自分の声）が未録音のところは英語をもう一度、日本語（自分の声）が未録音のところは無音になります。"
+      : selectedUnit + "の" + targets.length + "語を、1語ずつ" + repeat + "回、教科書の順番で流します。英語（自分の声）が未録音のところは英語をもう一度、日本語（自分の声）が未録音のところは無音になります。");
     var chain = Promise.resolve(true);
     targets.forEach(function(item, itemIndex){
       for (var r=0;r<repeat;r++){
@@ -1202,6 +1205,7 @@
     });
     chain.then(function(){
       if (token !== playbackToken) return;
+      sequenceActive = false;
       playbackState = null;
       showMessage(selectedUnit === "all" ? "全部聞き終わりました。" : selectedUnit + "を聞き終わりました。", "success");
       updateUI();

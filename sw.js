@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-voice-english-trial-v9";
+const CACHE_NAME = "my-voice-english-trial-v11";
 const ASSETS = [
   "./",
   "./index.html",
