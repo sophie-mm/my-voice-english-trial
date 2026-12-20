@@ -1356,9 +1356,26 @@
   });
 
   // Distributable PWA copy only: the hosted trial has no manifest link.
+  // 新しい版が公開されたら、強制再読み込みなしで切り替わるようにする。
+  // 開くたびに更新を確かめ、新しいService Workerが引き継いだら1回だけ読み直す。
+  // 録音した声（IndexedDB）には触れないので、更新で消えることはない。
   if ("serviceWorker" in navigator && document.querySelector('link[rel="manifest"]')){
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloadingForUpdate = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function(){
+      // 初めて入れたとき（引き継ぐ相手がいない）は読み直さない。
+      if (!hadController || reloadingForUpdate) return;
+      // 録音の途中なら読み直さない。次に開いたときに新しい版になる。
+      if (recordingState) return;
+      reloadingForUpdate = true;
+      window.location.reload();
+    });
     window.addEventListener("load", function(){
-      navigator.serviceWorker.register("sw.js").catch(function(){});
+      navigator.serviceWorker.register("sw.js").then(function(registration){
+        if (registration && typeof registration.update === "function"){
+          registration.update().catch(function(){});
+        }
+      }).catch(function(){});
     });
   }
 })();
