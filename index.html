@@ -276,6 +276,18 @@
   /* 停止中でも「今止まっている」と分かるよう、薄くしすぎない */
   .mic-fab:disabled{opacity:.92;cursor:default}
   .mic-fab.is-live:disabled{opacity:1}
+  .card.sentence-card{border:3px solid var(--yellow);background:linear-gradient(180deg,var(--yellow-soft),var(--card) 42%)}
+  .grammar-btn{margin-top:10px;border:2px solid var(--sky);background:var(--card);color:var(--sky-dark,#0877ad);border-radius:999px;padding:7px 14px;font-size:.92rem;font-weight:900;cursor:pointer}
+  .grammar-dialog{border:0;border-radius:22px;padding:0;width:min(520px,calc(100vw - 28px));color:var(--ink);background:var(--card);box-shadow:0 24px 70px rgba(0,0,0,.35)}
+  .grammar-dialog::backdrop{background:rgba(10,30,45,.55)}
+  .grammar-box{padding:22px}
+  .grammar-box h2{margin:0 36px 4px 0;font-size:1.45rem}
+  .grammar-box .grammar-ja{margin:0 0 14px;color:var(--muted);font-weight:800}
+  .grammar-list{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .grammar-list li{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px}
+  .grammar-list b{font-size:1.12rem;min-width:92px}
+  .grammar-list span{color:var(--muted);font-size:.92rem}
+  .grammar-close{float:right;border:0;background:var(--sky-soft,#e8f5ff);color:var(--ink);width:38px;height:38px;border-radius:50%;font-size:1.2rem;font-weight:900;cursor:pointer}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   @media (max-width:520px){
     .wrap{padding:12px 10px 100px}
@@ -301,7 +313,7 @@
 <body>
 <main class="wrap">
   <section class="intro" aria-labelledby="page-title">
-    <span class="badge">試作です</span>
+    <span class="badge">シーン1&amp;2・教科書 p.22&amp;23・ver14</span>
     <h1 id="page-title"><span class="hseg">英語</span> <span class="arrow">→</span> <span class="hseg">英語(自分の声)</span> <span class="arrow">→</span> <span class="hseg">日本語(自分の声)</span></h1>
     <div class="steps" aria-label="使い方">
       <div class="step"><b>1</b> 英語を聞く</div>
@@ -358,8 +370,17 @@
     </div>
   </footer>
 
-  <p class="recorded-count" id="recordedCount">録音済み 0/7語</p>
+  <p class="recorded-count" id="recordedCount">録音済み 0/164枚</p>
 </main>
+
+<dialog class="grammar-dialog" id="grammarDialog" aria-labelledby="grammarTitle">
+  <div class="grammar-box">
+    <button class="grammar-close" id="grammarClose" type="button" aria-label="閉じる">×</button>
+    <h2 id="grammarTitle"></h2>
+    <p class="grammar-ja" id="grammarJa"></p>
+    <ul class="grammar-list" id="grammarList"></ul>
+  </div>
+</dialog>
 
 <button class="mic-fab" id="micStopBtn" type="button" disabled aria-label="マイクは停止中です"><span class="mic-dot" aria-hidden="true"></span><span id="micFabLabel">マイク停止中</span></button>
 
@@ -369,14 +390,2807 @@
 
   var AUDIO_BASE = "audio/";
   var ITEMS = [
-    {id:"001", english:"apple", meaning:"りんご", katakana:"アップル", page:"p.10", unit:"Unit 1", audio:"001-apple.mp3"},
-    {id:"002", english:"textbooks", meaning:"教科書", katakana:"テキストブックス", page:"p.10", unit:"Unit 1", audio:"002-textbooks.mp3"},
-    {id:"003", english:"Let's go!", meaning:"行こう！", katakana:"レッツゴー", page:"p.11", unit:"Unit 1", audio:"003-lets-go.mp3"},
-    {id:"004", english:"notebook", meaning:"ノート", katakana:"ノートブック", page:"p.12", unit:"Unit 1", audio:"004-notebook.mp3"},
-    {id:"005", english:"Thank you.", meaning:"ありがとう", katakana:"サンキュー", page:"p.13", unit:"Unit 1", audio:"005-thank-you.mp3"},
-    {id:"006", english:"go", meaning:"行く", katakana:"ゴー", page:"p.14", unit:"Unit 2", audio:"006-go.mp3"},
-    {id:"007", english:"went", meaning:"行った", katakana:"ウェント", page:"p.14", unit:"Unit 2", audio:"007-went.mp3"}
-  ];
+    {
+        "id": "s001-w01",
+        "label": "文1・単語",
+        "type": "word",
+        "english": "Hi",
+        "meaning": "やあ",
+        "katakana": "ハイ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a001-hi.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s001-w02",
+        "label": "文1・単語",
+        "type": "word",
+        "english": "Mao",
+        "meaning": "マオ（名前）",
+        "katakana": "マオ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a002-mao.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s001-sentence",
+        "label": "文1・文",
+        "type": "sentence",
+        "english": "Hi, Mao.",
+        "meaning": "やあ、マオ。",
+        "katakana": "ハイ マオ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a003-hi-mao.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "Hi",
+                "katakana": "ハイ",
+                "meaning": "やあ"
+            },
+            {
+                "word": "Mao",
+                "katakana": "マオ",
+                "meaning": "マオ（名前）"
+            }
+        ]
+    },
+    {
+        "id": "s002-w01",
+        "label": "文2・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s002-w02",
+        "label": "文2・単語",
+        "type": "word",
+        "english": "Felipe",
+        "meaning": "フェリペ（名前）",
+        "katakana": "フェリペ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a005-felipe.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s002-sentence",
+        "label": "文2・文",
+        "type": "sentence",
+        "english": "I'm Felipe.",
+        "meaning": "私はフェリペです。",
+        "katakana": "アイム フェリペ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a006-im-felipe.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "Felipe",
+                "katakana": "フェリペ",
+                "meaning": "フェリペ（名前）"
+            }
+        ]
+    },
+    {
+        "id": "s003-w01",
+        "label": "文3・単語",
+        "type": "word",
+        "english": "Sorry",
+        "meaning": "ごめんなさい",
+        "katakana": "ソーリー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a007-sorry.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s003-w02",
+        "label": "文3・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s003-w03",
+        "label": "文3・単語",
+        "type": "word",
+        "english": "not",
+        "meaning": "〜ではない",
+        "katakana": "ノット",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a008-not.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s003-w04",
+        "label": "文3・単語",
+        "type": "word",
+        "english": "Mao",
+        "meaning": "マオ（名前）",
+        "katakana": "マオ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a002-mao.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s003-sentence",
+        "label": "文3・文",
+        "type": "sentence",
+        "english": "Sorry, I'm not Mao.",
+        "meaning": "ごめんなさい、私はマオではありません。",
+        "katakana": "ソーリー アイム ノット マオ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a009-sorry-im-not-mao.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "Sorry",
+                "katakana": "ソーリー",
+                "meaning": "ごめんなさい"
+            },
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "not",
+                "katakana": "ノット",
+                "meaning": "〜ではない"
+            },
+            {
+                "word": "Mao",
+                "katakana": "マオ",
+                "meaning": "マオ（名前）"
+            }
+        ]
+    },
+    {
+        "id": "s004-w01",
+        "label": "文4・単語",
+        "type": "word",
+        "english": "I",
+        "meaning": "私は",
+        "katakana": "アイ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a010-i.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s004-w02",
+        "label": "文4・単語",
+        "type": "word",
+        "english": "am",
+        "meaning": "〜です",
+        "katakana": "アム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a011-am.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s004-w03",
+        "label": "文4・単語",
+        "type": "word",
+        "english": "Mao",
+        "meaning": "マオ（名前）",
+        "katakana": "マオ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a002-mao.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s004-sentence",
+        "label": "文4・文",
+        "type": "sentence",
+        "english": "I am Mao.",
+        "meaning": "私はマオです。",
+        "katakana": "アイ アム マオ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a012-i-am-mao.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I",
+                "katakana": "アイ",
+                "meaning": "私は"
+            },
+            {
+                "word": "am",
+                "katakana": "アム",
+                "meaning": "〜です"
+            },
+            {
+                "word": "Mao",
+                "katakana": "マオ",
+                "meaning": "マオ（名前）"
+            }
+        ]
+    },
+    {
+        "id": "s005-w01",
+        "label": "文5・単語",
+        "type": "word",
+        "english": "Oh",
+        "meaning": "ああ",
+        "katakana": "オー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a013-oh.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s005-w02",
+        "label": "文5・単語",
+        "type": "word",
+        "english": "you",
+        "meaning": "あなたは",
+        "katakana": "ユー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a014-you.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s005-w03",
+        "label": "文5・単語",
+        "type": "word",
+        "english": "are",
+        "meaning": "〜です",
+        "katakana": "アー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a015-are.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s005-w04",
+        "label": "文5・単語",
+        "type": "word",
+        "english": "Mao",
+        "meaning": "マオ（名前）",
+        "katakana": "マオ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a002-mao.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s005-sentence",
+        "label": "文5・文",
+        "type": "sentence",
+        "english": "Oh, you are Mao.",
+        "meaning": "ああ、あなたはマオですね。",
+        "katakana": "オー ユー アー マオ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a016-oh-you-are-mao.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "Oh",
+                "katakana": "オー",
+                "meaning": "ああ"
+            },
+            {
+                "word": "you",
+                "katakana": "ユー",
+                "meaning": "あなたは"
+            },
+            {
+                "word": "are",
+                "katakana": "アー",
+                "meaning": "〜です"
+            },
+            {
+                "word": "Mao",
+                "katakana": "マオ",
+                "meaning": "マオ（名前）"
+            }
+        ]
+    },
+    {
+        "id": "s006-w01",
+        "label": "文6・単語",
+        "type": "word",
+        "english": "Are",
+        "meaning": "〜ですか",
+        "katakana": "アー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a015-are.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s006-w02",
+        "label": "文6・単語",
+        "type": "word",
+        "english": "you",
+        "meaning": "あなたは",
+        "katakana": "ユー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a014-you.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s006-w03",
+        "label": "文6・単語",
+        "type": "word",
+        "english": "from",
+        "meaning": "〜出身",
+        "katakana": "フロム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a017-from.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s006-w04",
+        "label": "文6・単語",
+        "type": "word",
+        "english": "Australia",
+        "meaning": "オーストラリア",
+        "katakana": "オーストレイリア",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a018-australia.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s006-sentence",
+        "label": "文6・文",
+        "type": "sentence",
+        "english": "Are you from Australia?",
+        "meaning": "あなたはオーストラリア出身ですか。",
+        "katakana": "アー ユー フロム オーストレイリア",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a019-are-you-from-australia.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "Are",
+                "katakana": "アー",
+                "meaning": "〜ですか"
+            },
+            {
+                "word": "you",
+                "katakana": "ユー",
+                "meaning": "あなたは"
+            },
+            {
+                "word": "from",
+                "katakana": "フロム",
+                "meaning": "〜出身"
+            },
+            {
+                "word": "Australia",
+                "katakana": "オーストレイリア",
+                "meaning": "オーストラリア"
+            }
+        ]
+    },
+    {
+        "id": "s007-w01",
+        "label": "文7・単語",
+        "type": "word",
+        "english": "No",
+        "meaning": "いいえ",
+        "katakana": "ノー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a020-no.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s007-w02",
+        "label": "文7・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s007-w03",
+        "label": "文7・単語",
+        "type": "word",
+        "english": "not",
+        "meaning": "〜ではない",
+        "katakana": "ノット",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a008-not.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s007-sentence",
+        "label": "文7・文",
+        "type": "sentence",
+        "english": "No, I'm not.",
+        "meaning": "いいえ、違います。",
+        "katakana": "ノー アイム ノット",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a021-no-im-not.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "No",
+                "katakana": "ノー",
+                "meaning": "いいえ"
+            },
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "not",
+                "katakana": "ノット",
+                "meaning": "〜ではない"
+            }
+        ]
+    },
+    {
+        "id": "s008-w01",
+        "label": "文8・単語",
+        "type": "word",
+        "english": "Where",
+        "meaning": "どこ",
+        "katakana": "ウェア",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a022-where.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s008-w02",
+        "label": "文8・単語",
+        "type": "word",
+        "english": "are",
+        "meaning": "〜です",
+        "katakana": "アー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a015-are.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s008-w03",
+        "label": "文8・単語",
+        "type": "word",
+        "english": "you",
+        "meaning": "あなたは",
+        "katakana": "ユー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a014-you.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s008-w04",
+        "label": "文8・単語",
+        "type": "word",
+        "english": "from",
+        "meaning": "〜出身",
+        "katakana": "フロム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a017-from.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s008-sentence",
+        "label": "文8・文",
+        "type": "sentence",
+        "english": "Where are you from?",
+        "meaning": "あなたはどこの出身ですか。",
+        "katakana": "ウェア アー ユー フロム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a023-where-are-you-from.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "Where",
+                "katakana": "ウェア",
+                "meaning": "どこ"
+            },
+            {
+                "word": "are",
+                "katakana": "アー",
+                "meaning": "〜です"
+            },
+            {
+                "word": "you",
+                "katakana": "ユー",
+                "meaning": "あなたは"
+            },
+            {
+                "word": "from",
+                "katakana": "フロム",
+                "meaning": "〜出身"
+            }
+        ]
+    },
+    {
+        "id": "s009-w01",
+        "label": "文9・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s009-w02",
+        "label": "文9・単語",
+        "type": "word",
+        "english": "from",
+        "meaning": "〜出身",
+        "katakana": "フロム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a017-from.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s009-w03",
+        "label": "文9・単語",
+        "type": "word",
+        "english": "Brazil",
+        "meaning": "ブラジル",
+        "katakana": "ブラジル",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a024-brazil.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s009-sentence",
+        "label": "文9・文",
+        "type": "sentence",
+        "english": "I'm from Brazil.",
+        "meaning": "私はブラジル出身です。",
+        "katakana": "アイム フロム ブラジル",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a025-im-from-brazil.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "from",
+                "katakana": "フロム",
+                "meaning": "〜出身"
+            },
+            {
+                "word": "Brazil",
+                "katakana": "ブラジル",
+                "meaning": "ブラジル"
+            }
+        ]
+    },
+    {
+        "id": "s010-w01",
+        "label": "文10・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s010-w02",
+        "label": "文10・単語",
+        "type": "word",
+        "english": "thirteen",
+        "meaning": "13",
+        "katakana": "サーティーン",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a026-thirteen.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s010-w03",
+        "label": "文10・単語",
+        "type": "word",
+        "english": "years",
+        "meaning": "年",
+        "katakana": "イヤーズ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a027-years.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s010-w04",
+        "label": "文10・単語",
+        "type": "word",
+        "english": "old",
+        "meaning": "〜歳",
+        "katakana": "オールド",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a028-old.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s010-sentence",
+        "label": "文10・文",
+        "type": "sentence",
+        "english": "I'm thirteen years old.",
+        "meaning": "私は13歳です。",
+        "katakana": "アイム サーティーン イヤーズ オールド",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a029-im-thirteen-years-old.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "thirteen",
+                "katakana": "サーティーン",
+                "meaning": "13"
+            },
+            {
+                "word": "years",
+                "katakana": "イヤーズ",
+                "meaning": "年"
+            },
+            {
+                "word": "old",
+                "katakana": "オールド",
+                "meaning": "〜歳"
+            }
+        ]
+    },
+    {
+        "id": "s011-w01",
+        "label": "文11・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s011-w02",
+        "label": "文11・単語",
+        "type": "word",
+        "english": "thirty",
+        "meaning": "30",
+        "katakana": "サーティー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a030-thirty.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s011-w03",
+        "label": "文11・単語",
+        "type": "word",
+        "english": "years",
+        "meaning": "年",
+        "katakana": "イヤーズ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a027-years.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s011-w04",
+        "label": "文11・単語",
+        "type": "word",
+        "english": "old",
+        "meaning": "〜歳",
+        "katakana": "オールド",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a028-old.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s011-sentence",
+        "label": "文11・文",
+        "type": "sentence",
+        "english": "I'm thirty years old.",
+        "meaning": "私は30歳です。",
+        "katakana": "アイム サーティー イヤーズ オールド",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a031-im-thirty-years-old.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "thirty",
+                "katakana": "サーティー",
+                "meaning": "30"
+            },
+            {
+                "word": "years",
+                "katakana": "イヤーズ",
+                "meaning": "年"
+            },
+            {
+                "word": "old",
+                "katakana": "オールド",
+                "meaning": "〜歳"
+            }
+        ]
+    },
+    {
+        "id": "s012-w01",
+        "label": "文12・単語",
+        "type": "word",
+        "english": "I",
+        "meaning": "私は",
+        "katakana": "アイ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a010-i.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s012-w02",
+        "label": "文12・単語",
+        "type": "word",
+        "english": "am",
+        "meaning": "〜です",
+        "katakana": "アム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a011-am.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s012-w03",
+        "label": "文12・単語",
+        "type": "word",
+        "english": "a",
+        "meaning": "1人の・1つの",
+        "katakana": "ア",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a032-a.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s012-w04",
+        "label": "文12・単語",
+        "type": "word",
+        "english": "student",
+        "meaning": "学生・生徒",
+        "katakana": "ステューデント",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a033-student.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s012-sentence",
+        "label": "文12・文",
+        "type": "sentence",
+        "english": "I am a student.",
+        "meaning": "私は学生です。",
+        "katakana": "アイ アム ア ステューデント",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a034-i-am-a-student.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I",
+                "katakana": "アイ",
+                "meaning": "私は"
+            },
+            {
+                "word": "am",
+                "katakana": "アム",
+                "meaning": "〜です"
+            },
+            {
+                "word": "a",
+                "katakana": "ア",
+                "meaning": "1人の・1つの"
+            },
+            {
+                "word": "student",
+                "katakana": "ステューデント",
+                "meaning": "学生・生徒"
+            }
+        ]
+    },
+    {
+        "id": "s013-w01",
+        "label": "文13・単語",
+        "type": "word",
+        "english": "I",
+        "meaning": "私は",
+        "katakana": "アイ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a010-i.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s013-w02",
+        "label": "文13・単語",
+        "type": "word",
+        "english": "am",
+        "meaning": "〜です",
+        "katakana": "アム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a011-am.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s013-w03",
+        "label": "文13・単語",
+        "type": "word",
+        "english": "a",
+        "meaning": "1人の・1つの",
+        "katakana": "ア",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a032-a.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s013-w04",
+        "label": "文13・単語",
+        "type": "word",
+        "english": "teacher",
+        "meaning": "先生",
+        "katakana": "ティーチャー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a035-teacher.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s013-sentence",
+        "label": "文13・文",
+        "type": "sentence",
+        "english": "I am a teacher.",
+        "meaning": "私は先生です。",
+        "katakana": "アイ アム ア ティーチャー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a036-i-am-a-teacher.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I",
+                "katakana": "アイ",
+                "meaning": "私は"
+            },
+            {
+                "word": "am",
+                "katakana": "アム",
+                "meaning": "〜です"
+            },
+            {
+                "word": "a",
+                "katakana": "ア",
+                "meaning": "1人の・1つの"
+            },
+            {
+                "word": "teacher",
+                "katakana": "ティーチャー",
+                "meaning": "先生"
+            }
+        ]
+    },
+    {
+        "id": "s014-w01",
+        "label": "文14・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s014-w02",
+        "label": "文14・単語",
+        "type": "word",
+        "english": "fine",
+        "meaning": "元気",
+        "katakana": "ファイン",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a037-fine.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s014-sentence",
+        "label": "文14・文",
+        "type": "sentence",
+        "english": "I'm fine.",
+        "meaning": "私は元気です。",
+        "katakana": "アイム ファイン",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a038-im-fine.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "fine",
+                "katakana": "ファイン",
+                "meaning": "元気"
+            }
+        ]
+    },
+    {
+        "id": "s015-w01",
+        "label": "文15・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s015-w02",
+        "label": "文15・単語",
+        "type": "word",
+        "english": "kind",
+        "meaning": "親切",
+        "katakana": "カインド",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a039-kind.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s015-sentence",
+        "label": "文15・文",
+        "type": "sentence",
+        "english": "I'm kind.",
+        "meaning": "私は親切です。",
+        "katakana": "アイム カインド",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a040-im-kind.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "kind",
+                "katakana": "カインド",
+                "meaning": "親切"
+            }
+        ]
+    },
+    {
+        "id": "s016-w01",
+        "label": "文16・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s016-w02",
+        "label": "文16・単語",
+        "type": "word",
+        "english": "fifteen",
+        "meaning": "15",
+        "katakana": "フィフティーン",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a041-fifteen.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s016-w03",
+        "label": "文16・単語",
+        "type": "word",
+        "english": "years",
+        "meaning": "年",
+        "katakana": "イヤーズ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a027-years.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s016-w04",
+        "label": "文16・単語",
+        "type": "word",
+        "english": "old",
+        "meaning": "〜歳",
+        "katakana": "オールド",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a028-old.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s016-sentence",
+        "label": "文16・文",
+        "type": "sentence",
+        "english": "I'm fifteen years old.",
+        "meaning": "私は15歳です。",
+        "katakana": "アイム フィフティーン イヤーズ オールド",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a042-im-fifteen-years-old.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "fifteen",
+                "katakana": "フィフティーン",
+                "meaning": "15"
+            },
+            {
+                "word": "years",
+                "katakana": "イヤーズ",
+                "meaning": "年"
+            },
+            {
+                "word": "old",
+                "katakana": "オールド",
+                "meaning": "〜歳"
+            }
+        ]
+    },
+    {
+        "id": "s017-w01",
+        "label": "文17・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s017-w02",
+        "label": "文17・単語",
+        "type": "word",
+        "english": "seventeen",
+        "meaning": "17",
+        "katakana": "セブンティーン",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a043-seventeen.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s017-w03",
+        "label": "文17・単語",
+        "type": "word",
+        "english": "years",
+        "meaning": "年",
+        "katakana": "イヤーズ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a027-years.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s017-w04",
+        "label": "文17・単語",
+        "type": "word",
+        "english": "old",
+        "meaning": "〜歳",
+        "katakana": "オールド",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a028-old.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s017-sentence",
+        "label": "文17・文",
+        "type": "sentence",
+        "english": "I'm seventeen years old.",
+        "meaning": "私は17歳です。",
+        "katakana": "アイム セブンティーン イヤーズ オールド",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a044-im-seventeen-years-old.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "seventeen",
+                "katakana": "セブンティーン",
+                "meaning": "17"
+            },
+            {
+                "word": "years",
+                "katakana": "イヤーズ",
+                "meaning": "年"
+            },
+            {
+                "word": "old",
+                "katakana": "オールド",
+                "meaning": "〜歳"
+            }
+        ]
+    },
+    {
+        "id": "s018-w01",
+        "label": "文18・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s018-w02",
+        "label": "文18・単語",
+        "type": "word",
+        "english": "a",
+        "meaning": "1人の・1つの",
+        "katakana": "ア",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a032-a.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s018-w03",
+        "label": "文18・単語",
+        "type": "word",
+        "english": "junior",
+        "meaning": "中学校の",
+        "katakana": "ジュニア",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a045-junior.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s018-w04",
+        "label": "文18・単語",
+        "type": "word",
+        "english": "high",
+        "meaning": "中学校の",
+        "katakana": "ハイ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a046-high.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s018-w05",
+        "label": "文18・単語",
+        "type": "word",
+        "english": "school",
+        "meaning": "中学校",
+        "katakana": "スクール",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a047-school.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s018-w06",
+        "label": "文18・単語",
+        "type": "word",
+        "english": "student",
+        "meaning": "学生・生徒",
+        "katakana": "ステューデント",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a033-student.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s018-sentence",
+        "label": "文18・文",
+        "type": "sentence",
+        "english": "I'm a junior high school student.",
+        "meaning": "私は中学生です。",
+        "katakana": "アイム ア ジュニア ハイ スクール ステューデント",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a048-im-a-junior-high-school-student.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "a",
+                "katakana": "ア",
+                "meaning": "1人の・1つの"
+            },
+            {
+                "word": "junior",
+                "katakana": "ジュニア",
+                "meaning": "中学校の"
+            },
+            {
+                "word": "high",
+                "katakana": "ハイ",
+                "meaning": "中学校の"
+            },
+            {
+                "word": "school",
+                "katakana": "スクール",
+                "meaning": "中学校"
+            },
+            {
+                "word": "student",
+                "katakana": "ステューデント",
+                "meaning": "学生・生徒"
+            }
+        ]
+    },
+    {
+        "id": "s019-w01",
+        "label": "文19・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s019-w02",
+        "label": "文19・単語",
+        "type": "word",
+        "english": "a",
+        "meaning": "1人の・1つの",
+        "katakana": "ア",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a032-a.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s019-w03",
+        "label": "文19・単語",
+        "type": "word",
+        "english": "high",
+        "meaning": "高校の",
+        "katakana": "ハイ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a046-high.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s019-w04",
+        "label": "文19・単語",
+        "type": "word",
+        "english": "school",
+        "meaning": "高校",
+        "katakana": "スクール",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a047-school.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s019-w05",
+        "label": "文19・単語",
+        "type": "word",
+        "english": "student",
+        "meaning": "学生・生徒",
+        "katakana": "ステューデント",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a033-student.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s019-sentence",
+        "label": "文19・文",
+        "type": "sentence",
+        "english": "I'm a high school student.",
+        "meaning": "私は高校生です。",
+        "katakana": "アイム ア ハイ スクール ステューデント",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a049-im-a-high-school-student.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "a",
+                "katakana": "ア",
+                "meaning": "1人の・1つの"
+            },
+            {
+                "word": "high",
+                "katakana": "ハイ",
+                "meaning": "高校の"
+            },
+            {
+                "word": "school",
+                "katakana": "スクール",
+                "meaning": "高校"
+            },
+            {
+                "word": "student",
+                "katakana": "ステューデント",
+                "meaning": "学生・生徒"
+            }
+        ]
+    },
+    {
+        "id": "s020-w01",
+        "label": "文20・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s020-w02",
+        "label": "文20・単語",
+        "type": "word",
+        "english": "shy",
+        "meaning": "内気・恥ずかしがり",
+        "katakana": "シャイ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a050-shy.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s020-sentence",
+        "label": "文20・文",
+        "type": "sentence",
+        "english": "I'm shy.",
+        "meaning": "私は内気です。",
+        "katakana": "アイム シャイ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a051-im-shy.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "shy",
+                "katakana": "シャイ",
+                "meaning": "内気・恥ずかしがり"
+            }
+        ]
+    },
+    {
+        "id": "s021-w01",
+        "label": "文21・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s021-w02",
+        "label": "文21・単語",
+        "type": "word",
+        "english": "brilliant",
+        "meaning": "素晴らしい・頭がいい",
+        "katakana": "ブリリアント",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a052-brilliant.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s021-sentence",
+        "label": "文21・文",
+        "type": "sentence",
+        "english": "I'm brilliant.",
+        "meaning": "私は素晴らしいです。",
+        "katakana": "アイム ブリリアント",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a053-im-brilliant.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "brilliant",
+                "katakana": "ブリリアント",
+                "meaning": "素晴らしい・頭がいい"
+            }
+        ]
+    },
+    {
+        "id": "s022-w01",
+        "label": "文22・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s022-w02",
+        "label": "文22・単語",
+        "type": "word",
+        "english": "forty",
+        "meaning": "40",
+        "katakana": "フォーティー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a054-forty.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s022-w03",
+        "label": "文22・単語",
+        "type": "word",
+        "english": "years",
+        "meaning": "年",
+        "katakana": "イヤーズ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a027-years.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s022-w04",
+        "label": "文22・単語",
+        "type": "word",
+        "english": "old",
+        "meaning": "〜歳",
+        "katakana": "オールド",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a028-old.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s022-sentence",
+        "label": "文22・文",
+        "type": "sentence",
+        "english": "I'm forty years old.",
+        "meaning": "私は40歳です。",
+        "katakana": "アイム フォーティー イヤーズ オールド",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a055-im-forty-years-old.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "forty",
+                "katakana": "フォーティー",
+                "meaning": "40"
+            },
+            {
+                "word": "years",
+                "katakana": "イヤーズ",
+                "meaning": "年"
+            },
+            {
+                "word": "old",
+                "katakana": "オールド",
+                "meaning": "〜歳"
+            }
+        ]
+    },
+    {
+        "id": "s023-w01",
+        "label": "文23・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s023-w02",
+        "label": "文23・単語",
+        "type": "word",
+        "english": "forty-one",
+        "meaning": "41",
+        "katakana": "フォーティーワン",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a056-forty-one.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s023-w03",
+        "label": "文23・単語",
+        "type": "word",
+        "english": "years",
+        "meaning": "年",
+        "katakana": "イヤーズ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a027-years.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s023-w04",
+        "label": "文23・単語",
+        "type": "word",
+        "english": "old",
+        "meaning": "〜歳",
+        "katakana": "オールド",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a028-old.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s023-sentence",
+        "label": "文23・文",
+        "type": "sentence",
+        "english": "I'm forty-one years old.",
+        "meaning": "私は41歳です。",
+        "katakana": "アイム フォーティーワン イヤーズ オールド",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a057-im-forty-one-years-old.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "forty-one",
+                "katakana": "フォーティーワン",
+                "meaning": "41"
+            },
+            {
+                "word": "years",
+                "katakana": "イヤーズ",
+                "meaning": "年"
+            },
+            {
+                "word": "old",
+                "katakana": "オールド",
+                "meaning": "〜歳"
+            }
+        ]
+    },
+    {
+        "id": "s024-w01",
+        "label": "文24・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s024-w02",
+        "label": "文24・単語",
+        "type": "word",
+        "english": "a",
+        "meaning": "1人の・1つの",
+        "katakana": "ア",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a032-a.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s024-w03",
+        "label": "文24・単語",
+        "type": "word",
+        "english": "florist",
+        "meaning": "花屋さん",
+        "katakana": "フローリスト",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a058-florist.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s024-sentence",
+        "label": "文24・文",
+        "type": "sentence",
+        "english": "I'm a florist.",
+        "meaning": "私は花屋です。",
+        "katakana": "アイム ア フローリスト",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a059-im-a-florist.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "a",
+                "katakana": "ア",
+                "meaning": "1人の・1つの"
+            },
+            {
+                "word": "florist",
+                "katakana": "フローリスト",
+                "meaning": "花屋さん"
+            }
+        ]
+    },
+    {
+        "id": "s025-w01",
+        "label": "文25・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s025-w02",
+        "label": "文25・単語",
+        "type": "word",
+        "english": "a",
+        "meaning": "1人の・1つの",
+        "katakana": "ア",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a032-a.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s025-w03",
+        "label": "文25・単語",
+        "type": "word",
+        "english": "firefighter",
+        "meaning": "消防士",
+        "katakana": "ファイアファイター",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a060-firefighter.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s025-sentence",
+        "label": "文25・文",
+        "type": "sentence",
+        "english": "I'm a firefighter.",
+        "meaning": "私は消防士です。",
+        "katakana": "アイム ア ファイアファイター",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a061-im-a-firefighter.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "a",
+                "katakana": "ア",
+                "meaning": "1人の・1つの"
+            },
+            {
+                "word": "firefighter",
+                "katakana": "ファイアファイター",
+                "meaning": "消防士"
+            }
+        ]
+    },
+    {
+        "id": "s026-w01",
+        "label": "文26・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s026-w02",
+        "label": "文26・単語",
+        "type": "word",
+        "english": "friendly",
+        "meaning": "親しみやすい",
+        "katakana": "フレンドリー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a062-friendly.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s026-sentence",
+        "label": "文26・文",
+        "type": "sentence",
+        "english": "I'm friendly.",
+        "meaning": "私は親しみやすいです。",
+        "katakana": "アイム フレンドリー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a063-im-friendly.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "friendly",
+                "katakana": "フレンドリー",
+                "meaning": "親しみやすい"
+            }
+        ]
+    },
+    {
+        "id": "s027-w01",
+        "label": "文27・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s027-w02",
+        "label": "文27・単語",
+        "type": "word",
+        "english": "serious",
+        "meaning": "まじめ",
+        "katakana": "シリアス",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a064-serious.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s027-sentence",
+        "label": "文27・文",
+        "type": "sentence",
+        "english": "I'm serious.",
+        "meaning": "私はまじめです。",
+        "katakana": "アイム シリアス",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a065-im-serious.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "serious",
+                "katakana": "シリアス",
+                "meaning": "まじめ"
+            }
+        ]
+    },
+    {
+        "id": "s028-w01",
+        "label": "文28・単語",
+        "type": "word",
+        "english": "Hi",
+        "meaning": "やあ",
+        "katakana": "ハイ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a001-hi.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s028-w02",
+        "label": "文28・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s028-w03",
+        "label": "文28・単語",
+        "type": "word",
+        "english": "Jun",
+        "meaning": "ジュン（名前）",
+        "katakana": "ジュン",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a066-jun.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s028-sentence",
+        "label": "文28・文",
+        "type": "sentence",
+        "english": "Hi, I'm Jun.",
+        "meaning": "やあ、私はジュンです。",
+        "katakana": "ハイ アイム ジュン",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a067-hi-im-jun.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "Hi",
+                "katakana": "ハイ",
+                "meaning": "やあ"
+            },
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "Jun",
+                "katakana": "ジュン",
+                "meaning": "ジュン（名前）"
+            }
+        ]
+    },
+    {
+        "id": "s029-w01",
+        "label": "文29・単語",
+        "type": "word",
+        "english": "Oh",
+        "meaning": "ああ",
+        "katakana": "オー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a013-oh.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s029-w02",
+        "label": "文29・単語",
+        "type": "word",
+        "english": "you",
+        "meaning": "あなたは",
+        "katakana": "ユー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a014-you.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s029-w03",
+        "label": "文29・単語",
+        "type": "word",
+        "english": "are",
+        "meaning": "〜です",
+        "katakana": "アー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a015-are.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s029-w04",
+        "label": "文29・単語",
+        "type": "word",
+        "english": "Jun",
+        "meaning": "ジュン（名前）",
+        "katakana": "ジュン",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a066-jun.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s029-sentence",
+        "label": "文29・文",
+        "type": "sentence",
+        "english": "Oh, you are Jun.",
+        "meaning": "ああ、あなたはジュンですね。",
+        "katakana": "オー ユー アー ジュン",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a068-oh-you-are-jun.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "Oh",
+                "katakana": "オー",
+                "meaning": "ああ"
+            },
+            {
+                "word": "you",
+                "katakana": "ユー",
+                "meaning": "あなたは"
+            },
+            {
+                "word": "are",
+                "katakana": "アー",
+                "meaning": "〜です"
+            },
+            {
+                "word": "Jun",
+                "katakana": "ジュン",
+                "meaning": "ジュン（名前）"
+            }
+        ]
+    },
+    {
+        "id": "s030-w01",
+        "label": "文30・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s030-w02",
+        "label": "文30・単語",
+        "type": "word",
+        "english": "Emi",
+        "meaning": "エミ（名前）",
+        "katakana": "エミ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a069-emi.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s030-sentence",
+        "label": "文30・文",
+        "type": "sentence",
+        "english": "I'm Emi.",
+        "meaning": "私はエミです。",
+        "katakana": "アイム エミ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a070-im-emi.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "Emi",
+                "katakana": "エミ",
+                "meaning": "エミ（名前）"
+            }
+        ]
+    },
+    {
+        "id": "s031-w01",
+        "label": "文31・単語",
+        "type": "word",
+        "english": "Oh",
+        "meaning": "ああ",
+        "katakana": "オー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a013-oh.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s031-w02",
+        "label": "文31・単語",
+        "type": "word",
+        "english": "you",
+        "meaning": "あなたは",
+        "katakana": "ユー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a014-you.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s031-w03",
+        "label": "文31・単語",
+        "type": "word",
+        "english": "are",
+        "meaning": "〜です",
+        "katakana": "アー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a015-are.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s031-w04",
+        "label": "文31・単語",
+        "type": "word",
+        "english": "Emi",
+        "meaning": "エミ（名前）",
+        "katakana": "エミ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a069-emi.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s031-sentence",
+        "label": "文31・文",
+        "type": "sentence",
+        "english": "Oh, you are Emi.",
+        "meaning": "ああ、あなたはエミですね。",
+        "katakana": "オー ユー アー エミ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a071-oh-you-are-emi.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "Oh",
+                "katakana": "オー",
+                "meaning": "ああ"
+            },
+            {
+                "word": "you",
+                "katakana": "ユー",
+                "meaning": "あなたは"
+            },
+            {
+                "word": "are",
+                "katakana": "アー",
+                "meaning": "〜です"
+            },
+            {
+                "word": "Emi",
+                "katakana": "エミ",
+                "meaning": "エミ（名前）"
+            }
+        ]
+    },
+    {
+        "id": "s032-w01",
+        "label": "文32・単語",
+        "type": "word",
+        "english": "Goodbye",
+        "meaning": "さようなら",
+        "katakana": "グッバイ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a072-goodbye.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s032-sentence",
+        "label": "文32・文",
+        "type": "sentence",
+        "english": "Goodbye.",
+        "meaning": "さようなら。",
+        "katakana": "グッバイ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a072-goodbye.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "Goodbye",
+                "katakana": "グッバイ",
+                "meaning": "さようなら"
+            }
+        ]
+    },
+    {
+        "id": "s033-w01",
+        "label": "文33・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s033-w02",
+        "label": "文33・単語",
+        "type": "word",
+        "english": "Oda",
+        "meaning": "織田",
+        "katakana": "オダ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a073-oda.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s033-w03",
+        "label": "文33・単語",
+        "type": "word",
+        "english": "Nobunaga",
+        "meaning": "信長",
+        "katakana": "ノブナガ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a074-nobunaga.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s033-sentence",
+        "label": "文33・文",
+        "type": "sentence",
+        "english": "I'm Oda Nobunaga.",
+        "meaning": "私は織田信長です。",
+        "katakana": "アイム オダ ノブナガ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a075-im-oda-nobunaga.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "Oda",
+                "katakana": "オダ",
+                "meaning": "織田"
+            },
+            {
+                "word": "Nobunaga",
+                "katakana": "ノブナガ",
+                "meaning": "信長"
+            }
+        ]
+    },
+    {
+        "id": "s034-w01",
+        "label": "文34・単語",
+        "type": "word",
+        "english": "Hi",
+        "meaning": "やあ",
+        "katakana": "ハイ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a001-hi.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s034-w02",
+        "label": "文34・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s034-w03",
+        "label": "文34・単語",
+        "type": "word",
+        "english": "Thomas",
+        "meaning": "トーマス",
+        "katakana": "トーマス",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a076-thomas.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s034-w04",
+        "label": "文34・単語",
+        "type": "word",
+        "english": "Edison",
+        "meaning": "エジソン",
+        "katakana": "エジソン",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a077-edison.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s034-sentence",
+        "label": "文34・文",
+        "type": "sentence",
+        "english": "Hi, I'm Thomas Edison.",
+        "meaning": "やあ、私はトーマス・エジソンです。",
+        "katakana": "ハイ アイム トーマス エジソン",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a078-hi-im-thomas-edison.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "Hi",
+                "katakana": "ハイ",
+                "meaning": "やあ"
+            },
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "Thomas",
+                "katakana": "トーマス",
+                "meaning": "トーマス"
+            },
+            {
+                "word": "Edison",
+                "katakana": "エジソン",
+                "meaning": "エジソン"
+            }
+        ]
+    },
+    {
+        "id": "s035-w01",
+        "label": "文35・単語",
+        "type": "word",
+        "english": "Are",
+        "meaning": "〜ですか",
+        "katakana": "アー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a015-are.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s035-w02",
+        "label": "文35・単語",
+        "type": "word",
+        "english": "you",
+        "meaning": "あなたは",
+        "katakana": "ユー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a014-you.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s035-w03",
+        "label": "文35・単語",
+        "type": "word",
+        "english": "from",
+        "meaning": "〜出身",
+        "katakana": "フロム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a017-from.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s035-w04",
+        "label": "文35・単語",
+        "type": "word",
+        "english": "Japan",
+        "meaning": "日本",
+        "katakana": "ジャパン",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a079-japan.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s035-sentence",
+        "label": "文35・文",
+        "type": "sentence",
+        "english": "Are you from Japan?",
+        "meaning": "あなたは日本出身ですか。",
+        "katakana": "アー ユー フロム ジャパン",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a080-are-you-from-japan.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "Are",
+                "katakana": "アー",
+                "meaning": "〜ですか"
+            },
+            {
+                "word": "you",
+                "katakana": "ユー",
+                "meaning": "あなたは"
+            },
+            {
+                "word": "from",
+                "katakana": "フロム",
+                "meaning": "〜出身"
+            },
+            {
+                "word": "Japan",
+                "katakana": "ジャパン",
+                "meaning": "日本"
+            }
+        ]
+    },
+    {
+        "id": "s036-w01",
+        "label": "文36・単語",
+        "type": "word",
+        "english": "Yes",
+        "meaning": "はい",
+        "katakana": "イエス",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a081-yes.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s036-w02",
+        "label": "文36・単語",
+        "type": "word",
+        "english": "I",
+        "meaning": "私は",
+        "katakana": "アイ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a010-i.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s036-w03",
+        "label": "文36・単語",
+        "type": "word",
+        "english": "am",
+        "meaning": "〜です",
+        "katakana": "アム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a011-am.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s036-sentence",
+        "label": "文36・文",
+        "type": "sentence",
+        "english": "Yes, I am.",
+        "meaning": "はい、そうです。",
+        "katakana": "イエス アイ アム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a082-yes-i-am.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "Yes",
+                "katakana": "イエス",
+                "meaning": "はい"
+            },
+            {
+                "word": "I",
+                "katakana": "アイ",
+                "meaning": "私は"
+            },
+            {
+                "word": "am",
+                "katakana": "アム",
+                "meaning": "〜です"
+            }
+        ]
+    },
+    {
+        "id": "s037-w01",
+        "label": "文37・単語",
+        "type": "word",
+        "english": "Where",
+        "meaning": "どこ",
+        "katakana": "ウェア",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a022-where.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s037-w02",
+        "label": "文37・単語",
+        "type": "word",
+        "english": "are",
+        "meaning": "〜です",
+        "katakana": "アー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a015-are.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s037-w03",
+        "label": "文37・単語",
+        "type": "word",
+        "english": "you",
+        "meaning": "あなたは",
+        "katakana": "ユー",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a014-you.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s037-w04",
+        "label": "文37・単語",
+        "type": "word",
+        "english": "from",
+        "meaning": "〜出身",
+        "katakana": "フロム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a017-from.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s037-sentence",
+        "label": "文37・文",
+        "type": "sentence",
+        "english": "Where are you from?",
+        "meaning": "あなたはどこの出身ですか。",
+        "katakana": "ウェア アー ユー フロム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a023-where-are-you-from.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "Where",
+                "katakana": "ウェア",
+                "meaning": "どこ"
+            },
+            {
+                "word": "are",
+                "katakana": "アー",
+                "meaning": "〜です"
+            },
+            {
+                "word": "you",
+                "katakana": "ユー",
+                "meaning": "あなたは"
+            },
+            {
+                "word": "from",
+                "katakana": "フロム",
+                "meaning": "〜出身"
+            }
+        ]
+    },
+    {
+        "id": "s038-w01",
+        "label": "文38・単語",
+        "type": "word",
+        "english": "I'm",
+        "meaning": "私は〜です",
+        "katakana": "アイム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a004-im.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s038-w02",
+        "label": "文38・単語",
+        "type": "word",
+        "english": "from",
+        "meaning": "〜出身",
+        "katakana": "フロム",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a017-from.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s038-w03",
+        "label": "文38・単語",
+        "type": "word",
+        "english": "the",
+        "meaning": "その",
+        "katakana": "ザ",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a083-the.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s038-w04",
+        "label": "文38・単語",
+        "type": "word",
+        "english": "U.S.",
+        "meaning": "アメリカ",
+        "katakana": "ユーエス",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a084-u-s.mp3",
+        "maxSeconds": 10,
+        "grammar": []
+    },
+    {
+        "id": "s038-sentence",
+        "label": "文38・文",
+        "type": "sentence",
+        "english": "I'm from the U.S.",
+        "meaning": "私はアメリカ出身です。",
+        "katakana": "アイム フロム ザ ユーエス",
+        "page": "p.22&23",
+        "unit": "シーン1&2",
+        "audio": "a085-im-from-the-u-s.mp3",
+        "maxSeconds": 20,
+        "grammar": [
+            {
+                "word": "I'm",
+                "katakana": "アイム",
+                "meaning": "私は〜です"
+            },
+            {
+                "word": "from",
+                "katakana": "フロム",
+                "meaning": "〜出身"
+            },
+            {
+                "word": "the",
+                "katakana": "ザ",
+                "meaning": "その"
+            },
+            {
+                "word": "U.S.",
+                "katakana": "ユーエス",
+                "meaning": "アメリカ"
+            }
+        ]
+    }
+];
   var SLOTS = [
     {key:"katakana", label:"英語（自分の声）"},
     {key:"japanese", label:"日本語（自分の声）"}
@@ -550,17 +3364,18 @@
   function buildCards(){
     ITEMS.forEach(function(item){
       var card = document.createElement("article");
-      card.className = "card";
+      card.className = "card" + (item.type === "sentence" ? " sentence-card" : "");
       card.id = "card-" + item.id;
       card.setAttribute("aria-label", item.id + " " + item.english);
       card.innerHTML =
         '<div class="card-top">' +
-          '<span class="no">' + item.id + '</span>' +
+          '<span class="no">' + item.label + '</span>' +
           '<span class="page">教科書 ' + item.page + '<br>' + item.unit + '</span>' +
         '</div>' +
         '<h2 class="english"></h2>' +
         '<p class="katakana"></p>' +
         '<p class="meaning"></p>' +
+        (item.type === "sentence" ? '<button class="grammar-btn" type="button" data-action="grammar">文法説明</button>' : '') +
         '<div class="voice-flow">' +
           '<div class="voice-row voice-row-native" data-row="native">' +
             '<div class="voice-label"><span>① 英語</span></div>' +
@@ -631,8 +3446,31 @@
       refs.recordBtns.japanese.addEventListener("click", function(){ toggleRecording(item, "japanese"); });
       refs.deleteBtns.katakana.addEventListener("click", function(){ removeRecording(item, "katakana"); });
       refs.deleteBtns.japanese.addEventListener("click", function(){ removeRecording(item, "japanese"); });
+      var grammarBtn = card.querySelector('[data-action="grammar"]');
+      if (grammarBtn) grammarBtn.addEventListener("click", function(){ openGrammar(item); });
     });
   }
+
+  function openGrammar(item){
+    var dialog = document.getElementById("grammarDialog");
+    document.getElementById("grammarTitle").textContent = item.english;
+    document.getElementById("grammarJa").textContent = item.meaning;
+    var list = document.getElementById("grammarList");
+    list.innerHTML = "";
+    (item.grammar || []).forEach(function(g){
+      var li = document.createElement("li");
+      var b = document.createElement("b"); b.textContent = g.word;
+      var span = document.createElement("span"); span.textContent = g.katakana + "　" + g.meaning;
+      li.appendChild(b); li.appendChild(span); list.appendChild(li);
+    });
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+  }
+  document.getElementById("grammarClose").addEventListener("click", function(){
+    var dialog = document.getElementById("grammarDialog");
+    if (typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
+  });
 
   function hasRecording(itemId, slot){
     return !!recordings[keyFor(itemId, slot)];
@@ -653,15 +3491,15 @@
   function updateUI(){
     var done = completeCount();
     var partial = partialCount();
-    var countText = "録音済み " + done + "/" + ITEMS.length + "語";
-    if (partial) countText += "（あと少し：" + partial + "語）";
+    var countText = "録音済み " + done + "/" + ITEMS.length + "枚";
+    if (partial) countText += "（あと少し：" + partial + "枚）";
     else if (done === ITEMS.length) countText += "（全部できました！）";
     if (selectedUnit !== "all"){
       var scoped = scopedItems();
       var scopedDone = scoped.filter(function(item){
         return hasRecording(item.id,"katakana") && hasRecording(item.id,"japanese");
       }).length;
-      countText += "・" + selectedUnit + "は " + scopedDone + "/" + scoped.length + "語";
+      countText += "・" + selectedUnit + "は " + scopedDone + "/" + scoped.length + "枚";
     }
     recordedCount.textContent = countText;
 
@@ -952,8 +3790,8 @@
       state.timer = setInterval(updateUI, 250);
       state.autoStop = setTimeout(function(){
         if (recordingState === state) stopRecording();
-      }, 10000);
-      showMessage(item.english + " の" + slotLabel(slot) + "を録音中です。終わったら「止める」を押してください（最長10秒）。");
+      }, (item.maxSeconds || 10) * 1000);
+      showMessage(item.english + " の" + slotLabel(slot) + "を録音中です。終わったら「止める」を押してください（最長" + (item.maxSeconds || 10) + "秒）。");
       updateUI();
     }).catch(function(err){
       showMessage(micErrorMessage(err), "error");
