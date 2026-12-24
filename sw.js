@@ -1,4 +1,4 @@
-// 自分の声で英単語 試作 ver19
+// 自分の声で英単語 試作 ver20
 // 更新の仕組み：
 // - 画面（HTML）は、つながっているときは必ず新しいものを取りに行く
 //   （network-first）。古い画面をキャッシュから出すことはしない。
@@ -6,7 +6,7 @@
 // - 新しい版が入ったら、古いキャッシュを全部消してすぐ引き継ぐ。
 // 録音した声は IndexedDB にあり、このファイルは一切触れない。
 
-const CACHE_NAME = "my-voice-english-trial-v19";
+const CACHE_NAME = "my-voice-english-trial-v20";
 const ASSETS = [
   "./",
   "./index.html",
@@ -322,7 +322,44 @@ const ASSETS = [
   "./audio/a306-during-lunch-break.mp3",
   "./audio/a307-tomorrow.mp3",
   "./audio/a308-lets-play-together-tomorrow.mp3",
-  "./audio/a309-yes-lets.mp3"
+  "./audio/a309-yes-lets.mp3",
+  "./audio/a310-any.mp3",
+  "./audio/a311-pencils.mp3",
+  "./audio/a312-picture.mp3",
+  "./audio/a313-do-you-see-any-pencils-in-this-picture.mp3",
+  "./audio/a314-how.mp3",
+  "./audio/a315-many.mp3",
+  "./audio/a316-how-many-pencils-do-you-see.mp3",
+  "./audio/a317-two.mp3",
+  "./audio/a318-i-see-two-pencils.mp3",
+  "./audio/a319-do-you-see-any-flowers-in-this-picture.mp3",
+  "./audio/a320-balls.mp3",
+  "./audio/a321-do-you-see-any-balls-in-this-picture.mp3",
+  "./audio/a322-how-many-balls-do-you-see.mp3",
+  "./audio/a323-three.mp3",
+  "./audio/a324-i-see-three-balls.mp3",
+  "./audio/a325-do-you-see-any-books-in-this-picture.mp3",
+  "./audio/a326-how-many-books-do-you-see.mp3",
+  "./audio/a327-one.mp3",
+  "./audio/a328-book.mp3",
+  "./audio/a329-i-see-one-book.mp3",
+  "./audio/a330-do-you-see-any-notebooks-in-this-picture.mp3",
+  "./audio/a331-how-many-notebooks-do-you-see.mp3",
+  "./audio/a332-notebook.mp3",
+  "./audio/a333-i-see-one-notebook.mp3",
+  "./audio/a334-girls.mp3",
+  "./audio/a335-do-you-see-any-girls-in-this-picture.mp3",
+  "./audio/a336-how-many-girls-do-you-see.mp3",
+  "./audio/a337-four.mp3",
+  "./audio/a338-i-see-four-girls.mp3",
+  "./audio/a339-rackets.mp3",
+  "./audio/a340-how-many-rackets-do-you-see.mp3",
+  "./audio/a341-racket.mp3",
+  "./audio/a342-i-see-one-racket.mp3",
+  "./audio/a343-chairs.mp3",
+  "./audio/a344-how-many-chairs-do-you-see.mp3",
+  "./audio/a345-nine.mp3",
+  "./audio/a346-i-see-nine-chairs.mp3"
 ];
 
 self.addEventListener("install", (event) => {
