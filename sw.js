@@ -1,4 +1,4 @@
-// 自分の声で英単語 試作 ver15
+// 自分の声で英単語 試作 ver16
 // 更新の仕組み：
 // - 画面（HTML）は、つながっているときは必ず新しいものを取りに行く
 //   （network-first）。古い画面をキャッシュから出すことはしない。
@@ -6,7 +6,7 @@
 // - 新しい版が入ったら、古いキャッシュを全部消してすぐ引き継ぐ。
 // 録音した声は IndexedDB にあり、このファイルは一切触れない。
 
-const CACHE_NAME = "my-voice-english-trial-v15";
+const CACHE_NAME = "my-voice-english-trial-v16";
 const ASSETS = [
   "./",
   "./index.html",
@@ -148,7 +148,71 @@ const ASSETS = [
   "./audio/a132-thanks.mp3",
   "./audio/a133-problem.mp3",
   "./audio/a134-no-problem.mp3",
-  "./audio/a135-im-from-australia.mp3"
+  "./audio/a135-im-from-australia.mp3",
+  "./audio/a136-u-k.mp3",
+  "./audio/a137-im-from-the-u-k.mp3",
+  "./audio/a138-canada.mp3",
+  "./audio/a139-im-from-canada.mp3",
+  "./audio/a140-active.mp3",
+  "./audio/a141-im-active.mp3",
+  "./audio/a142-funny.mp3",
+  "./audio/a143-im-funny.mp3",
+  "./audio/a144-quiet.mp3",
+  "./audio/a145-im-quiet.mp3",
+  "./audio/a146-good.mp3",
+  "./audio/a147-at.mp3",
+  "./audio/a148-math.mp3",
+  "./audio/a149-im-good-at-math.mp3",
+  "./audio/a150-p-e.mp3",
+  "./audio/a151-im-good-at-p-e.mp3",
+  "./audio/a152-music.mp3",
+  "./audio/a153-im-good-at-music.mp3",
+  "./audio/a154-fan.mp3",
+  "./audio/a155-of.mp3",
+  "./audio/a156-soccer.mp3",
+  "./audio/a157-im-a-fan-of-soccer.mp3",
+  "./audio/a158-basketball.mp3",
+  "./audio/a159-im-a-fan-of-basketball.mp3",
+  "./audio/a160-baseball.mp3",
+  "./audio/a161-im-a-fan-of-baseball.mp3",
+  "./audio/a162-polite.mp3",
+  "./audio/a163-im-polite.mp3",
+  "./audio/a164-cheerful.mp3",
+  "./audio/a165-im-cheerful.mp3",
+  "./audio/a166-honest.mp3",
+  "./audio/a167-im-honest.mp3",
+  "./audio/a168-brave.mp3",
+  "./audio/a169-im-brave.mp3",
+  "./audio/a170-careful.mp3",
+  "./audio/a171-im-careful.mp3",
+  "./audio/a172-japanese.mp3",
+  "./audio/a173-im-good-at-japanese.mp3",
+  "./audio/a174-science.mp3",
+  "./audio/a175-im-good-at-science.mp3",
+  "./audio/a176-social.mp3",
+  "./audio/a177-studies.mp3",
+  "./audio/a178-im-good-at-social-studies.mp3",
+  "./audio/a179-movies.mp3",
+  "./audio/a180-im-a-fan-of-movies.mp3",
+  "./audio/a181-video.mp3",
+  "./audio/a182-games.mp3",
+  "./audio/a183-im-a-fan-of-video-games.mp3",
+  "./audio/a184-j-pop.mp3",
+  "./audio/a185-im-a-fan-of-j-pop-music.mp3",
+  "./audio/a186-sawawa.mp3",
+  "./audio/a187-are-you-sawawa.mp3",
+  "./audio/a188-im-sawawa.mp3",
+  "./audio/a189-im-not-sawawa.mp3",
+  "./audio/a190-saki.mp3",
+  "./audio/a191-i-am-saki.mp3",
+  "./audio/a192-you-are-jun.mp3",
+  "./audio/a193-i-am-not-saki.mp3",
+  "./audio/a194-you-are-not-jun.mp3",
+  "./audio/a195-are-you-jun.mp3",
+  "./audio/a196-no-i-am-not.mp3",
+  "./audio/a197-osaka.mp3",
+  "./audio/a198-are-you-from-osaka.mp3",
+  "./audio/a199-im-from-osaka.mp3"
 ];
 
 self.addEventListener("install", (event) => {
