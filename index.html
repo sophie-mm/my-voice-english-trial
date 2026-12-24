@@ -287,6 +287,8 @@
   .grammar-list li{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px}
   .grammar-list b{font-size:1.12rem;min-width:92px}
   .grammar-list span{color:var(--muted);font-size:.92rem}
+  .grammar-note{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#fff7d6;color:var(--ink);font-weight:700;line-height:1.6}
+  .grammar-note:empty{display:none}
   .grammar-close{float:right;border:0;background:var(--sky-soft,#e8f5ff);color:var(--ink);width:38px;height:38px;border-radius:50%;font-size:1.2rem;font-weight:900;cursor:pointer}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   @media (max-width:520px){
@@ -313,7 +315,7 @@
 <body>
 <main class="wrap">
   <section class="intro" aria-labelledby="page-title">
-    <span class="badge">教科書 p.22〜27・30・31・ver17</span>
+    <span class="badge">教科書 p.22〜27・30〜33・ver18</span>
     <h1 id="page-title"><span class="hseg">英語</span> <span class="arrow">→</span> <span class="hseg">英語(自分の声)</span> <span class="arrow">→</span> <span class="hseg">日本語(自分の声)</span></h1>
     <div class="steps" aria-label="使い方">
       <div class="step"><b>1</b> 英語を聞く</div>
@@ -370,7 +372,7 @@
     </div>
   </footer>
 
-  <p class="recorded-count" id="recordedCount">録音済み 0/635枚</p>
+  <p class="recorded-count" id="recordedCount">録音済み 0/764枚</p>
 </main>
 
 <dialog class="grammar-dialog" id="grammarDialog" aria-labelledby="grammarTitle">
@@ -379,6 +381,7 @@
     <h2 id="grammarTitle"></h2>
     <p class="grammar-ja" id="grammarJa"></p>
     <ul class="grammar-list" id="grammarList"></ul>
+    <p class="grammar-note" id="grammarNote"></p>
   </div>
 </dialog>
 
@@ -8329,6 +8332,7 @@
     var dialog = document.getElementById("grammarDialog");
     document.getElementById("grammarTitle").textContent = item.english;
     document.getElementById("grammarJa").textContent = item.meaning;
+    document.getElementById("grammarNote").textContent = item.note || "";
     var list = document.getElementById("grammarList");
     list.innerHTML = "";
     (item.grammar || []).forEach(function(g){

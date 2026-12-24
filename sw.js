@@ -1,4 +1,4 @@
-// 自分の声で英単語 試作 ver17
+// 自分の声で英単語 試作 ver18
 // 更新の仕組み：
 // - 画面（HTML）は、つながっているときは必ず新しいものを取りに行く
 //   （network-first）。古い画面をキャッシュから出すことはしない。
@@ -6,7 +6,7 @@
 // - 新しい版が入ったら、古いキャッシュを全部消してすぐ引き継ぐ。
 // 録音した声は IndexedDB にあり、このファイルは一切触れない。
 
-const CACHE_NAME = "my-voice-english-trial-v17";
+const CACHE_NAME = "my-voice-english-trial-v18";
 const ASSETS = [
   "./",
   "./index.html",
@@ -284,7 +284,45 @@ const ASSETS = [
   "./audio/a268-i-dont-watch-tv.mp3",
   "./audio/a269-study.mp3",
   "./audio/a270-i-study-math-every-day.mp3",
-  "./audio/a271-i-dont-study-math.mp3"
+  "./audio/a271-i-dont-study-math.mp3",
+  "./audio/a272-very.mp3",
+  "./audio/a273-much.mp3",
+  "./audio/a274-i-like-books-very-much.mp3",
+  "./audio/a275-draw.mp3",
+  "./audio/a276-pictures.mp3",
+  "./audio/a277-i-draw-pictures-every-day.mp3",
+  "./audio/a278-every-day.mp3",
+  "./audio/a279-i-dont-draw-pictures.mp3",
+  "./audio/a280-look.mp3",
+  "./audio/a281-notebooks.mp3",
+  "./audio/a282-look-at-my-notebooks.mp3",
+  "./audio/a283-wow.mp3",
+  "./audio/a284-flip.mp3",
+  "./audio/a285-wow-flip-books.mp3",
+  "./audio/a286-artist.mp3",
+  "./audio/a287-youre-a-great-artist.mp3",
+  "./audio/a288-thank.mp3",
+  "./audio/a289-oh-thank-you.mp3",
+  "./audio/a290-i-like-your-flip-books.mp3",
+  "./audio/a291-ma.mp3",
+  "./audio/a292-do-you-draw-pictures-every-day-ma.mp3",
+  "./audio/a293-do-you-draw-pictures-daniel.mp3",
+  "./audio/a294-anya.mp3",
+  "./audio/a295-question.mp3",
+  "./audio/a296-for.mp3",
+  "./audio/a297-anya-i-have-a-question-for-you.mp3",
+  "./audio/a298-sure.mp3",
+  "./audio/a299-do-you-like-baseball.mp3",
+  "./audio/a300-badminton.mp3",
+  "./audio/a301-i-like-badminton-too.mp3",
+  "./audio/a302-when-do-you-play-badminton.mp3",
+  "./audio/a303-during.mp3",
+  "./audio/a304-lunch.mp3",
+  "./audio/a305-break.mp3",
+  "./audio/a306-during-lunch-break.mp3",
+  "./audio/a307-tomorrow.mp3",
+  "./audio/a308-lets-play-together-tomorrow.mp3",
+  "./audio/a309-yes-lets.mp3"
 ];
 
 self.addEventListener("install", (event) => {
