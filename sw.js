@@ -1,4 +1,4 @@
-// 自分の声で英単語 試作 ver20
+// 自分の声で英単語 試作 ver21
 // 更新の仕組み：
 // - 画面（HTML）は、つながっているときは必ず新しいものを取りに行く
 //   （network-first）。古い画面をキャッシュから出すことはしない。
@@ -6,7 +6,7 @@
 // - 新しい版が入ったら、古いキャッシュを全部消してすぐ引き継ぐ。
 // 録音した声は IndexedDB にあり、このファイルは一切触れない。
 
-const CACHE_NAME = "my-voice-english-trial-v20";
+const CACHE_NAME = "my-voice-english-trial-v21";
 const ASSETS = [
   "./",
   "./index.html",
@@ -359,7 +359,25 @@ const ASSETS = [
   "./audio/a343-chairs.mp3",
   "./audio/a344-how-many-chairs-do-you-see.mp3",
   "./audio/a345-nine.mp3",
-  "./audio/a346-i-see-nine-chairs.mp3"
+  "./audio/a346-i-see-nine-chairs.mp3",
+  "./audio/a347-i-play-tennis.mp3",
+  "./audio/a348-i-like-music.mp3",
+  "./audio/a349-you-play-tennis.mp3",
+  "./audio/a350-do-you-play-tennis.mp3",
+  "./audio/a351-i-see-two-girls.mp3",
+  "./audio/a352-classes.mp3",
+  "./audio/a353-i-have-five-classes-every-day.mp3",
+  "./audio/a354-boxes.mp3",
+  "./audio/a355-i-have-three-boxes-at-home.mp3",
+  "./audio/a356-watches.mp3",
+  "./audio/a357-i-have-two-watches.mp3",
+  "./audio/a358-cities.mp3",
+  "./audio/a359-does.mp3",
+  "./audio/a360-tokyo.mp3",
+  "./audio/a361-how-many-cities-does-tokyo-have.mp3",
+  "./audio/a362-sundays.mp3",
+  "./audio/a363-do-you-play-soccer-on-sundays.mp3",
+  "./audio/a364-when-do-you-play-soccer.mp3"
 ];
 
 self.addEventListener("install", (event) => {
