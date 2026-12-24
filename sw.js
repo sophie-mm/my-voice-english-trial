@@ -1,4 +1,4 @@
-// 自分の声で英単語 試作 ver14
+// 自分の声で英単語 試作 ver15
 // 更新の仕組み：
 // - 画面（HTML）は、つながっているときは必ず新しいものを取りに行く
 //   （network-first）。古い画面をキャッシュから出すことはしない。
@@ -6,7 +6,7 @@
 // - 新しい版が入ったら、古いキャッシュを全部消してすぐ引き継ぐ。
 // 録音した声は IndexedDB にあり、このファイルは一切触れない。
 
-const CACHE_NAME = "my-voice-english-trial-v14";
+const CACHE_NAME = "my-voice-english-trial-v15";
 const ASSETS = [
   "./",
   "./index.html",
@@ -98,7 +98,57 @@ const ASSETS = [
   "./audio/a082-yes-i-am.mp3",
   "./audio/a083-the.mp3",
   "./audio/a084-u-s.mp3",
-  "./audio/a085-im-from-the-u-s.mp3"
+  "./audio/a085-im-from-the-u-s.mp3",
+  "./audio/a086-hi-im-mao.mp3",
+  "./audio/a087-nice.mp3",
+  "./audio/a088-to.mp3",
+  "./audio/a089-meet.mp3",
+  "./audio/a090-nice-to-meet-you.mp3",
+  "./audio/a091-daniel.mp3",
+  "./audio/a092-im-daniel.mp3",
+  "./audio/a093-too.mp3",
+  "./audio/a094-nice-to-meet-you-too.mp3",
+  "./audio/a095-in.mp3",
+  "./audio/a096-1-b.mp3",
+  "./audio/a097-im-in-1-b.mp3",
+  "./audio/a098-me.mp3",
+  "./audio/a099-me-too.mp3",
+  "./audio/a100-new.mp3",
+  "./audio/a101-york.mp3",
+  "./audio/a102-im-from-new-york.mp3",
+  "./audio/a103-saitama.mp3",
+  "./audio/a104-city.mp3",
+  "./audio/a105-im-from-saitama-city.mp3",
+  "./audio/a106-youre.mp3",
+  "./audio/a107-this.mp3",
+  "./audio/a108-oh-youre-not-from-this-city.mp3",
+  "./audio/a109-just.mp3",
+  "./audio/a110-like.mp3",
+  "./audio/a111-youre-just-like-me.mp3",
+  "./audio/a112-are-you-a-new-student.mp3",
+  "./audio/a113-emily.mp3",
+  "./audio/a114-im-emily.mp3",
+  "./audio/a115-ken.mp3",
+  "./audio/a116-im-ken.mp3",
+  "./audio/a117-my.mp3",
+  "./audio/a118-class.mp3",
+  "./audio/a119-you-are-in-my-class.mp3",
+  "./audio/a120-really.mp3",
+  "./audio/a121-oh-really.mp3",
+  "./audio/a122-great.mp3",
+  "./audio/a123-want.mp3",
+  "./audio/a124-go.mp3",
+  "./audio/a125-gym.mp3",
+  "./audio/a126-i-want-to-go-to-the-gym.mp3",
+  "./audio/a127-see.mp3",
+  "./audio/a128-i-see.mp3",
+  "./audio/a129-lets.mp3",
+  "./audio/a130-together.mp3",
+  "./audio/a131-lets-go-together.mp3",
+  "./audio/a132-thanks.mp3",
+  "./audio/a133-problem.mp3",
+  "./audio/a134-no-problem.mp3",
+  "./audio/a135-im-from-australia.mp3"
 ];
 
 self.addEventListener("install", (event) => {
