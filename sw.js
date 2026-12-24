@@ -1,4 +1,4 @@
-// 自分の声で英単語 試作 ver21
+// 自分の声で英単語 試作 ver22
 // 更新の仕組み：
 // - 画面（HTML）は、つながっているときは必ず新しいものを取りに行く
 //   （network-first）。古い画面をキャッシュから出すことはしない。
@@ -6,7 +6,7 @@
 // - 新しい版が入ったら、古いキャッシュを全部消してすぐ引き継ぐ。
 // 録音した声は IndexedDB にあり、このファイルは一切触れない。
 
-const CACHE_NAME = "my-voice-english-trial-v21";
+const CACHE_NAME = "my-voice-english-trial-v22";
 const ASSETS = [
   "./",
   "./index.html",
@@ -261,8 +261,6 @@ const ASSETS = [
   "./audio/a245-i-watch-movies-at-home.mp3",
   "./audio/a246-read.mp3",
   "./audio/a247-books.mp3",
-  "./audio/a248-lot.mp3",
-  "./audio/a249-i-read-books-a-lot.mp3",
   "./audio/a250-i-dont-read-books-at-home.mp3",
   "./audio/a251-cook.mp3",
   "./audio/a252-dinner.mp3",
@@ -377,7 +375,8 @@ const ASSETS = [
   "./audio/a361-how-many-cities-does-tokyo-have.mp3",
   "./audio/a362-sundays.mp3",
   "./audio/a363-do-you-play-soccer-on-sundays.mp3",
-  "./audio/a364-when-do-you-play-soccer.mp3"
+  "./audio/a364-when-do-you-play-soccer.mp3",
+  "./audio/a365-i-often-read-books.mp3"
 ];
 
 self.addEventListener("install", (event) => {
