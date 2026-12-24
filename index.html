@@ -164,6 +164,14 @@
   .message.show{display:block}
   .message.error{background:var(--coral-soft);border-color:var(--coral)}
   .message.success{background:var(--mint-soft);border-color:var(--mint)}
+  .sentence-nav{margin-top:16px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+  .sentence-nav h2{margin:0 0 10px;font-size:1rem}
+  .sentence-nav-list{display:grid;grid-template-columns:1fr;gap:8px;max-height:42vh;overflow:auto;padding-right:2px}
+  @media (min-width:760px){.sentence-nav-list{grid-template-columns:1fr 1fr}}
+  .sentence-jump{text-align:left;border:2px solid var(--sky);background:var(--sky-soft,#e8f5ff);color:var(--ink);border-radius:12px;padding:9px 12px;font-weight:800;cursor:pointer;line-height:1.35}
+  .sentence-jump:active{transform:scale(.99)}
+  .card{scroll-margin-top:16px}
+  .card.jump-flash{outline:4px solid #ffb703;outline-offset:3px}
   .cards{display:grid;grid-template-columns:1fr;gap:18px;margin-top:20px}
   @media (min-width:760px){.cards{grid-template-columns:1fr 1fr}.card:last-child{grid-column:1/-1}}
   .card{
@@ -315,7 +323,7 @@
 <body>
 <main class="wrap">
   <section class="intro" aria-labelledby="page-title">
-    <span class="badge">教科書 p.22〜27・30〜35・ver22</span>
+    <span class="badge">教科書 p.22〜27・30〜35・ver23</span>
     <h1 id="page-title"><span class="hseg">英語</span> <span class="arrow">→</span> <span class="hseg">英語(自分の声)</span> <span class="arrow">→</span> <span class="hseg">日本語(自分の声)</span></h1>
     <div class="steps" aria-label="使い方">
       <div class="step"><b>1</b> 英語を聞く</div>
@@ -340,6 +348,11 @@
       <button class="btn btn-stop" id="stopBtn" type="button" disabled>■ 止める</button>
     </div>
     <div class="message" id="message" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="sentence-nav" aria-label="文へ飛ぶ">
+    <h2>文へ飛ぶ</h2>
+    <div class="sentence-nav-list" id="sentenceNavList"></div>
   </section>
 
   <section class="cards" id="cards" aria-label="英単語カード"></section>
@@ -18854,6 +18867,42 @@
     unitSelect.value = selectedUnit;
   }
 
+  /* ---------- Sentence jump nav ---------- */
+  function buildSentenceNav(){
+    var list = document.getElementById("sentenceNavList");
+    if (!list) return;
+    list.innerHTML = "";
+    var scoped = scopedItems();
+    var firstIdBySentence = {};
+    var prevWasSentence = true;
+    scoped.forEach(function(item){
+      if (prevWasSentence) firstIdBySentence[item.id] = item.id;
+      prevWasSentence = (item.type === "sentence");
+    });
+    // first card of each sentence group: walk scoped, remember group start
+    var groupStart = null;
+    scoped.forEach(function(item){
+      if (groupStart === null) groupStart = item.id;
+      if (item.type === "sentence"){
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sentence-jump";
+        btn.textContent = item.label.replace("・文","") + "　" + item.english;
+        (function(targetId){
+          btn.addEventListener("click", function(){
+            var el = document.getElementById("card-" + targetId);
+            if (!el) return;
+            el.scrollIntoView({behavior:"smooth", block:"start"});
+            el.classList.add("jump-flash");
+            setTimeout(function(){ el.classList.remove("jump-flash"); }, 1600);
+          });
+        })(groupStart);
+        list.appendChild(btn);
+        groupStart = null;
+      }
+    });
+  }
+
   /* ---------- Cards ---------- */
   function buildCards(){
     ITEMS.forEach(function(item){
@@ -19659,6 +19708,7 @@
     showMessage(selectedUnit === "all"
       ? "すべての" + ITEMS.length + "語を表示しています。"
       : selectedUnit + "の" + scopedItems().length + "語を表示しています。");
+    buildSentenceNav();
     updateUI();
   });
   repeatSelect.addEventListener("change", function(){
@@ -19678,6 +19728,7 @@
 
   buildUnitOptions();
   buildCards();
+  buildSentenceNav();
   updateUI();
   updateDiagnostic();
   loadRecordings().then(function(){
