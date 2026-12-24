@@ -1,4 +1,4 @@
-// 自分の声で英単語 試作 ver16
+// 自分の声で英単語 試作 ver17
 // 更新の仕組み：
 // - 画面（HTML）は、つながっているときは必ず新しいものを取りに行く
 //   （network-first）。古い画面をキャッシュから出すことはしない。
@@ -6,7 +6,7 @@
 // - 新しい版が入ったら、古いキャッシュを全部消してすぐ引き継ぐ。
 // 録音した声は IndexedDB にあり、このファイルは一切触れない。
 
-const CACHE_NAME = "my-voice-english-trial-v16";
+const CACHE_NAME = "my-voice-english-trial-v17";
 const ASSETS = [
   "./",
   "./index.html",
@@ -212,7 +212,79 @@ const ASSETS = [
   "./audio/a196-no-i-am-not.mp3",
   "./audio/a197-osaka.mp3",
   "./audio/a198-are-you-from-osaka.mp3",
-  "./audio/a199-im-from-osaka.mp3"
+  "./audio/a199-im-from-osaka.mp3",
+  "./audio/a200-have.mp3",
+  "./audio/a201-dog.mp3",
+  "./audio/a202-home.mp3",
+  "./audio/a203-i-have-a-dog-at-home.mp3",
+  "./audio/a204-oh-nice.mp3",
+  "./audio/a205-five.mp3",
+  "./audio/a206-frogs.mp3",
+  "./audio/a207-i-have-five-frogs.mp3",
+  "./audio/a208-dont.mp3",
+  "./audio/a209-i-dont-like-frogs.mp3",
+  "./audio/a210-do.mp3",
+  "./audio/a211-walk.mp3",
+  "./audio/a212-your.mp3",
+  "./audio/a213-every.mp3",
+  "./audio/a214-day.mp3",
+  "./audio/a215-do-you-walk-your-dog-every-day.mp3",
+  "./audio/a216-no-i-dont.mp3",
+  "./audio/a217-when.mp3",
+  "./audio/a218-when-do-you-walk-your-dog.mp3",
+  "./audio/a219-on.mp3",
+  "./audio/a220-weekends.mp3",
+  "./audio/a221-on-weekends.mp3",
+  "./audio/a222-play.mp3",
+  "./audio/a223-do-you-play-baseball.mp3",
+  "./audio/a224-yes-i-do.mp3",
+  "./audio/a225-when-do-you-play-baseball.mp3",
+  "./audio/a226-after.mp3",
+  "./audio/a227-after-school.mp3",
+  "./audio/a228-i-have-a-dog.mp3",
+  "./audio/a229-i-dont-have-a-dog.mp3",
+  "./audio/a230-grow.mp3",
+  "./audio/a231-flowers.mp3",
+  "./audio/a232-i-grow-flowers.mp3",
+  "./audio/a233-i-dont-grow-flowers.mp3",
+  "./audio/a234-ride.mp3",
+  "./audio/a235-bicycle.mp3",
+  "./audio/a236-i-ride-a-bicycle.mp3",
+  "./audio/a237-i-dont-ride-a-bicycle.mp3",
+  "./audio/a238-often.mp3",
+  "./audio/a239-tennis.mp3",
+  "./audio/a240-i-often-play-tennis.mp3",
+  "./audio/a241-i-dont-play-tennis.mp3",
+  "./audio/a242-i-walk-every-day.mp3",
+  "./audio/a243-i-dont-walk-every-day.mp3",
+  "./audio/a244-watch.mp3",
+  "./audio/a245-i-watch-movies-at-home.mp3",
+  "./audio/a246-read.mp3",
+  "./audio/a247-books.mp3",
+  "./audio/a248-lot.mp3",
+  "./audio/a249-i-read-books-a-lot.mp3",
+  "./audio/a250-i-dont-read-books-at-home.mp3",
+  "./audio/a251-cook.mp3",
+  "./audio/a252-dinner.mp3",
+  "./audio/a253-weekend.mp3",
+  "./audio/a254-i-cook-dinner-every-weekend.mp3",
+  "./audio/a255-i-dont-cook.mp3",
+  "./audio/a256-make.mp3",
+  "./audio/a257-cakes.mp3",
+  "./audio/a258-month.mp3",
+  "./audio/a259-i-make-cakes-every-month.mp3",
+  "./audio/a260-i-dont-make-cakes.mp3",
+  "./audio/a261-clean.mp3",
+  "./audio/a262-room.mp3",
+  "./audio/a263-i-clean-my-room.mp3",
+  "./audio/a264-his.mp3",
+  "./audio/a265-i-dont-clean-his-room.mp3",
+  "./audio/a266-tv.mp3",
+  "./audio/a267-i-watch-tv-every-day.mp3",
+  "./audio/a268-i-dont-watch-tv.mp3",
+  "./audio/a269-study.mp3",
+  "./audio/a270-i-study-math-every-day.mp3",
+  "./audio/a271-i-dont-study-math.mp3"
 ];
 
 self.addEventListener("install", (event) => {
