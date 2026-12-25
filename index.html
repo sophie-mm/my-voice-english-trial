@@ -323,7 +323,7 @@
 <body>
 <main class="wrap">
   <section class="intro" aria-labelledby="page-title">
-    <span class="badge">教科書 p.22〜27・30〜35・ver26</span>
+    <span class="badge">教科書 p.22〜27・30〜35・ver27</span>
     <h1 id="page-title"><span class="hseg">英語</span> <span class="arrow">→</span> <span class="hseg">英語(自分の声)</span> <span class="arrow">→</span> <span class="hseg">日本語(自分の声)</span></h1>
     <div class="steps" aria-label="使い方">
       <div class="step"><b>1</b> 英語を聞く</div>
@@ -19046,7 +19046,28 @@
     else dialog.removeAttribute("open");
   });
 
+  function recordingRowFor(item, slot){
+    var exact = recordings[keyFor(item.id, slot)];
+    if (exact && exact.blob) return exact;
+    // 単語だけ、別の文で録音した同じ単語の声をそのまま聞ける。文は新しく録音する。
+    if (item.type !== "word") return null;
+    for (var i = 0; i < ITEMS.length; i++){
+      var other = ITEMS[i];
+      if (other.id === item.id) continue;
+      if (other.type !== item.type) continue;
+      if (other.english.toLowerCase() !== item.english.toLowerCase()) continue;
+      var row = recordings[keyFor(other.id, slot)];
+      if (row && row.blob) return row;
+    }
+    return null;
+  }
   function hasRecording(itemId, slot){
+    var item = null;
+    for (var i = 0; i < ITEMS.length; i++){ if (ITEMS[i].id === itemId){ item = ITEMS[i]; break; } }
+    if (!item) return !!recordings[keyFor(itemId, slot)];
+    return !!recordingRowFor(item, slot);
+  }
+  function hasExactRecording(itemId, slot){
     return !!recordings[keyFor(itemId, slot)];
   }
   function completeCount(){
@@ -19127,7 +19148,7 @@
         var state = refs.stateEls[slot.key];
         state.classList.toggle("done", has);
         state.textContent = has ? "✓ 登録ずみ" : "まだ登録してない";
-        refs.deleteBtns[slot.key].hidden = !has;
+        refs.deleteBtns[slot.key].hidden = !hasExactRecording(item.id, slot.key);
         // 未登録なら聞くボタンは灰色で押せない。光るのは登録ボタンだけ。
         refs.ownListenBtns[slot.key].disabled = !has || isBusy;
 
@@ -19549,7 +19570,7 @@
       "（未録音）もう一度英語を聞こう：「" + item.english + "」");
   }
   function playRecording(item, slot, token){
-    var row = recordings[keyFor(item.id, slot)];
+    var row = recordingRowFor(item, slot);
     if (!row || !row.blob) return Promise.resolve(false);
     var blob = row.blob;
     if (row.mime && blob.type !== row.mime){
