@@ -323,7 +323,7 @@
 <body>
 <main class="wrap">
   <section class="intro" aria-labelledby="page-title">
-    <span class="badge">教科書 p.22〜27・30〜35・ver24</span>
+    <span class="badge">教科書 p.22〜27・30〜35・ver25</span>
     <h1 id="page-title"><span class="hseg">英語</span> <span class="arrow">→</span> <span class="hseg">英語(自分の声)</span> <span class="arrow">→</span> <span class="hseg">日本語(自分の声)</span></h1>
     <div class="steps" aria-label="使い方">
       <div class="step"><b>1</b> 英語を聞く</div>
@@ -18728,7 +18728,7 @@
   var dbPromise = null;
   var storageAvailable = false;
 
-  var selectedUnit = "all"; // "all" or a unit name from ITEMS
+  var selectedUnit = ""; // "" until a page is chosen
   var recordingState = null; // {itemId, slot, recorder, stream, chunks, startedAt, timer, autoStop}
   // マイクは1回だけつないで、この画面を開いている間ずっと使い回す。
   // 録音のたびに取り直して止めると、環境によっては毎回許可を聞かれるため。
@@ -18849,14 +18849,16 @@
     return units;
   }
   function scopedItems(){
-    if (selectedUnit === "all") return ITEMS.slice();
+    if (!selectedUnit) return [];
     return ITEMS.filter(function(item){ return item.unit === selectedUnit; });
   }
   function buildUnitOptions(){
-    var all = document.createElement("option");
-    all.value = "all";
-    all.textContent = "すべて（" + ITEMS.length + "語）";
-    unitSelect.appendChild(all);
+    var placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "ここでページを選択";
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    unitSelect.appendChild(placeholder);
     unitsInOrder().forEach(function(unit){
       var count = ITEMS.filter(function(item){ return item.unit === unit; }).length;
       var opt = document.createElement("option");
@@ -18873,6 +18875,14 @@
     if (!list) return;
     list.innerHTML = "";
     var scoped = scopedItems();
+    if (!scoped.length){
+      var guide = document.createElement("p");
+      guide.textContent = "上のプルダウンでページを選んでください。";
+      guide.style.margin = "0";
+      guide.style.fontWeight = "800";
+      list.appendChild(guide);
+      return;
+    }
     // sentence groups: {startId, sentence}
     var groups = [];
     var groupStart = null;
@@ -19058,7 +19068,7 @@
     var countText = "録音済み " + done + "/" + ITEMS.length + "枚";
     if (partial) countText += "（あと少し：" + partial + "枚）";
     else if (done === ITEMS.length) countText += "（全部できました！）";
-    if (selectedUnit !== "all"){
+    if (selectedUnit){
       var scoped = scopedItems();
       var scopedDone = scoped.filter(function(item){
         return hasRecording(item.id,"katakana") && hasRecording(item.id,"japanese");
@@ -19076,14 +19086,14 @@
       ? "一時停止する"
       : groupPlaybackActive
         ? "続きから再生する"
-        : selectedUnit === "all"
-          ? "すべてをまとめて聞く"
+        : !selectedUnit
+          ? "ページを選んでください"
           : selectedUnit + "をまとめて聞く";
     playAllBtn.title = playLabel;
     playAllBtn.setAttribute("aria-label", playLabel);
     // まとめて再生中（一時停止中も）は、このボタンで一時停止／再開できる。
     // ユニットと繰り返し回数は、再生・一時停止の間は変えられない（止めてから変える）。
-    playAllBtn.disabled = isRecording || micAcquiring ||
+    playAllBtn.disabled = !selectedUnit || isRecording || micAcquiring ||
       (!groupPlaybackActive && (isPlaying || sequenceActive));
     unitSelect.disabled = isBusy;
     repeatSelect.disabled = isBusy;
@@ -19106,7 +19116,7 @@
 
     ITEMS.forEach(function(item){
       var refs = cardRefs[item.id];
-      refs.card.style.display = (selectedUnit === "all" || item.unit === selectedUnit) ? "" : "none";
+      refs.card.style.display = (selectedUnit && item.unit === selectedUnit) ? "" : "none";
       var thisRecording = isRecording && recordingState.itemId === item.id;
       var thisPlaying = isPlaying && playbackState.itemId === item.id;
       refs.card.classList.toggle("recording", thisRecording);
@@ -19643,9 +19653,7 @@
     sequenceActive = true;
     groupPlaybackActive = true;
     groupPaused = false;
-    showMessage(selectedUnit === "all"
-      ? "すべて" + targets.length + "語を、1語ずつ" + repeat + "回、教科書の順番で流します。英語（自分の声）が未録音のところは英語をもう一度、日本語（自分の声）が未録音のところは無音になります。"
-      : selectedUnit + "の" + targets.length + "語を、1語ずつ" + repeat + "回、教科書の順番で流します。英語（自分の声）が未録音のところは英語をもう一度、日本語（自分の声）が未録音のところは無音になります。");
+    showMessage(selectedUnit + "の" + targets.length + "語を、1語ずつ" + repeat + "回、教科書の順番で流します。英語（自分の声）が未録音のところは英語をもう一度、日本語（自分の声）が未録音のところは無音になります。");
     updateUI();
     var chain = Promise.resolve(true);
     targets.forEach(function(item, itemIndex){
@@ -19679,7 +19687,7 @@
       groupPlaybackActive = false;
       groupPaused = false;
       playbackState = null;
-      showMessage(selectedUnit === "all" ? "全部聞き終わりました。" : selectedUnit + "を聞き終わりました。", "success");
+      showMessage(selectedUnit + "を聞き終わりました。", "success");
       updateUI();
     });
   }
@@ -19725,9 +19733,7 @@
     // 再生・一時停止中は選べない作りだが、万一変わったら古い続きは流さず止める。
     if (groupPlaybackActive || sequenceActive) stopPlayback(false);
     selectedUnit = unitSelect.value;
-    showMessage(selectedUnit === "all"
-      ? "すべての" + ITEMS.length + "語を表示しています。"
-      : selectedUnit + "の" + scopedItems().length + "語を表示しています。");
+    showMessage(selectedUnit + "の" + scopedItems().length + "語を表示しています。");
     buildSentenceNav();
     updateUI();
   });
