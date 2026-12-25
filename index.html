@@ -323,7 +323,7 @@
 <body>
 <main class="wrap">
   <section class="intro" aria-labelledby="page-title">
-    <span class="badge">教科書 p.22〜27・30〜35・ver25</span>
+    <span class="badge">教科書 p.22〜27・30〜35・ver26</span>
     <h1 id="page-title"><span class="hseg">英語</span> <span class="arrow">→</span> <span class="hseg">英語(自分の声)</span> <span class="arrow">→</span> <span class="hseg">日本語(自分の声)</span></h1>
     <div class="steps" aria-label="使い方">
       <div class="step"><b>1</b> 英語を聞く</div>
@@ -18860,10 +18860,10 @@
     placeholder.selected = true;
     unitSelect.appendChild(placeholder);
     unitsInOrder().forEach(function(unit){
-      var count = ITEMS.filter(function(item){ return item.unit === unit; }).length;
+      var count = ITEMS.filter(function(item){ return item.unit === unit && item.type === "sentence"; }).length;
       var opt = document.createElement("option");
       opt.value = unit;
-      opt.textContent = unit + "（" + count + "語）";
+      opt.textContent = unit + "（" + count + "文）";
       unitSelect.appendChild(opt);
     });
     unitSelect.value = selectedUnit;
