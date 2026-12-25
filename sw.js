@@ -1,4 +1,4 @@
-// 自分の声で英単語 試作 ver48
+// 自分の声で英単語 試作 ver49
 // 更新の仕組み：
 // - 画面（HTML）は、つながっているときは必ず新しいものを取りに行く
 //   （network-first）。古い画面をキャッシュから出すことはしない。
@@ -6,7 +6,7 @@
 // - 新しい版が入ったら、古いキャッシュを全部消してすぐ引き継ぐ。
 // 録音した声は IndexedDB にあり、このファイルは一切触れない。
 
-const CACHE_NAME = "my-voice-english-trial-v48";
+const CACHE_NAME = "my-voice-english-trial-v49";
 const ASSETS = [
   "./",
   "./index.html",
