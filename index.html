@@ -323,7 +323,7 @@
 <body>
 <main class="wrap">
   <section class="intro" aria-labelledby="page-title">
-    <span class="badge">教科書 p.8〜149・ver32</span>
+    <span class="badge">教科書 p.8〜149・ver33</span>
     <h1 id="page-title"><span class="hseg">英語</span> <span class="arrow">→</span> <span class="hseg">英語(自分の声)</span> <span class="arrow">→</span> <span class="hseg">日本語(自分の声)</span></h1>
     <div class="steps" aria-label="使い方">
       <div class="step"><b>1</b> 英語を聞く</div>
@@ -168738,7 +168738,7 @@
     var program = null;
     PROGRAMS.forEach(function(p){ if (p.id === selectedProgram) program = p; });
     if (program){
-      unitsInOrder().forEach(function(unit){
+      unitsInOrder().slice().sort(function(a,b){ return firstPageNumber(a)-firstPageNumber(b); }).forEach(function(unit){
         var pageNo = firstPageNumber(unit);
         if (pageNo < program.from || pageNo > program.to) return;
         var count = ITEMS.filter(function(item){ return item.unit === unit && item.type === "sentence"; }).length;
@@ -169648,6 +169648,7 @@
     if (groupPlaybackActive || sequenceActive) stopPlayback(false);
     selectedProgram = programSelect.value;
     selectedUnit = "";
+    showMessage("ここでページを選択してください。");
     buildUnitOptions();
     buildCards();
     buildSentenceNav();
