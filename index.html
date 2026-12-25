@@ -323,7 +323,7 @@
 <body>
 <main class="wrap">
   <section class="intro" aria-labelledby="page-title">
-    <span class="badge">教科書 p.22〜27・30〜35・ver23</span>
+    <span class="badge">教科書 p.22〜27・30〜35・ver24</span>
     <h1 id="page-title"><span class="hseg">英語</span> <span class="arrow">→</span> <span class="hseg">英語(自分の声)</span> <span class="arrow">→</span> <span class="hseg">日本語(自分の声)</span></h1>
     <div class="steps" aria-label="使い方">
       <div class="step"><b>1</b> 英語を聞く</div>
@@ -18873,33 +18873,53 @@
     if (!list) return;
     list.innerHTML = "";
     var scoped = scopedItems();
-    var firstIdBySentence = {};
-    var prevWasSentence = true;
-    scoped.forEach(function(item){
-      if (prevWasSentence) firstIdBySentence[item.id] = item.id;
-      prevWasSentence = (item.type === "sentence");
-    });
-    // first card of each sentence group: walk scoped, remember group start
+    // sentence groups: {startId, sentence}
+    var groups = [];
     var groupStart = null;
     scoped.forEach(function(item){
       if (groupStart === null) groupStart = item.id;
       if (item.type === "sentence"){
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "sentence-jump";
-        btn.textContent = item.label.replace("・文","") + "　" + item.english;
-        (function(targetId){
-          btn.addEventListener("click", function(){
-            var el = document.getElementById("card-" + targetId);
-            if (!el) return;
-            el.scrollIntoView({behavior:"smooth", block:"start"});
-            el.classList.add("jump-flash");
-            setTimeout(function(){ el.classList.remove("jump-flash"); }, 1600);
-          });
-        })(groupStart);
-        list.appendChild(btn);
+        groups.push({startId: groupStart, sentence: item});
         groupStart = null;
       }
+    });
+    function isQuestion(g){ return /\?$/.test(g.sentence.english.trim()); }
+    function isAnswer(g){
+      var t = g.sentence.english.trim();
+      return /^(Yes|No)\b/.test(t) || /^(On|During|After)\b/.test(t) || t === "Me too." || /^I see\b/.test(t) || /^I('m| am) from\b/.test(t);
+    }
+    var boxes = [];
+    for (var i = 0; i < groups.length; i++){
+      var box = [groups[i]];
+      if (isQuestion(groups[i])){
+        var j = i + 1;
+        while (j < groups.length && !isQuestion(groups[j]) && isAnswer(groups[j])){
+          box.push(groups[j]); j++;
+          // Yes/No pair: keep collecting a following Yes/No answer too
+          if (!(j < groups.length && /^(Yes|No)\b/.test(groups[j].sentence.english.trim()))) break;
+        }
+        i = j - 1;
+      }
+      boxes.push(box);
+    }
+    boxes.forEach(function(box){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sentence-jump";
+      btn.textContent = box.map(function(g){
+        return g.sentence.label.replace("・文","") + "　" + g.sentence.english;
+      }).join("\n");
+      btn.style.whiteSpace = "pre-line";
+      (function(targetId){
+        btn.addEventListener("click", function(){
+          var el = document.getElementById("card-" + targetId);
+          if (!el) return;
+          el.scrollIntoView({behavior:"smooth", block:"start"});
+          el.classList.add("jump-flash");
+          setTimeout(function(){ el.classList.remove("jump-flash"); }, 1600);
+        });
+      })(box[0].startId);
+      list.appendChild(btn);
     });
   }
 
