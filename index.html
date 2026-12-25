@@ -323,7 +323,7 @@
 <body>
 <main class="wrap">
   <section class="intro" aria-labelledby="page-title">
-    <span class="badge">教科書 p.22〜27・30〜35・ver27</span>
+    <span class="badge">教科書 p.22〜27・30〜35・ver28</span>
     <h1 id="page-title"><span class="hseg">英語</span> <span class="arrow">→</span> <span class="hseg">英語(自分の声)</span> <span class="arrow">→</span> <span class="hseg">日本語(自分の声)</span></h1>
     <div class="steps" aria-label="使い方">
       <div class="step"><b>1</b> 英語を聞く</div>
@@ -18938,6 +18938,7 @@
     ITEMS.forEach(function(item){
       var card = document.createElement("article");
       card.className = "card" + (item.type === "sentence" ? " sentence-card" : "");
+      card.style.display = "none";
       card.id = "card-" + item.id;
       card.setAttribute("aria-label", item.id + " " + item.english);
       card.innerHTML =
