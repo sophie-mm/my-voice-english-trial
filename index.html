@@ -128,7 +128,7 @@
     display:grid;gap:8px;align-items:stretch;
     grid-template-columns:minmax(0,1fr) 184px 160px 122px;
   }
-  .unit-select,.repeat-select{
+  .program-select,.unit-select,.repeat-select{
     width:100%;min-width:0;min-height:54px;border-radius:16px;
     background:var(--card);color:var(--ink);font-weight:900;
     cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
@@ -141,8 +141,8 @@
     border:2px solid var(--line);font-size:1rem;padding:10px 4px 10px 12px;
     letter-spacing:-.02em;white-space:nowrap;
   }
-  .unit-select:focus-visible,.repeat-select:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
-  .unit-select:disabled,.repeat-select:disabled{cursor:not-allowed;opacity:.48}
+  .program-select:focus-visible,.unit-select:focus-visible,.repeat-select:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .program-select:disabled,.unit-select:disabled,.repeat-select:disabled{cursor:not-allowed;opacity:.48}
   .btn{
     border:0;border-radius:999px;padding:11px 18px;font-weight:900;line-height:1.25;
     display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;
@@ -323,7 +323,7 @@
 <body>
 <main class="wrap">
   <section class="intro" aria-labelledby="page-title">
-    <span class="badge">教科書 p.22〜27・30〜35・ver28</span>
+    <span class="badge">教科書 p.22〜27・30〜35・ver29</span>
     <h1 id="page-title"><span class="hseg">英語</span> <span class="arrow">→</span> <span class="hseg">英語(自分の声)</span> <span class="arrow">→</span> <span class="hseg">日本語(自分の声)</span></h1>
     <div class="steps" aria-label="使い方">
       <div class="step"><b>1</b> 英語を聞く</div>
@@ -336,8 +336,10 @@
 
   <section class="toolbar" aria-label="まとめて聞く">
     <div class="control-row">
-      <label class="sr-only" for="unitSelect">ユニット</label>
-      <select class="unit-select" id="unitSelect" aria-label="ユニットを選ぶ"></select>
+      <label class="sr-only" for="programSelect">プログラム</label>
+      <select class="program-select" id="programSelect" aria-label="プログラムを選ぶ"></select>
+      <label class="sr-only" for="unitSelect">ページ</label>
+      <select class="unit-select" id="unitSelect" aria-label="ページを選ぶ"></select>
       <label class="sr-only" for="repeatSelect">繰り返し回数</label>
       <select class="repeat-select" id="repeatSelect" aria-label="繰り返し回数">
         <option value="1">繰り返し回数：１回</option>
@@ -18714,6 +18716,7 @@
   var cardsEl = document.getElementById("cards");
   var messageEl = document.getElementById("message");
   var recordedCount = document.getElementById("recordedCount");
+  var programSelect = document.getElementById("programSelect");
   var unitSelect = document.getElementById("unitSelect");
   var repeatSelect = document.getElementById("repeatSelect");
   var playAllBtn = document.getElementById("playAllBtn");
@@ -18729,6 +18732,7 @@
   var storageAvailable = false;
 
   var selectedUnit = ""; // "" until a page is chosen
+  var selectedProgram = "";
   var recordingState = null; // {itemId, slot, recorder, stream, chunks, startedAt, timer, autoStop}
   // マイクは1回だけつないで、この画面を開いている間ずっと使い回す。
   // 録音のたびに取り直して止めると、環境によっては毎回許可を聞かれるため。
@@ -18852,21 +18856,75 @@
     if (!selectedUnit) return [];
     return ITEMS.filter(function(item){ return item.unit === selectedUnit; });
   }
+  var PROGRAMS = [
+    {id:"program1", label:"Program 1（p.22-28）", from:22, to:28},
+    {id:"program2", label:"Program 2（p.30-36）", from:30, to:36},
+    {id:"program3", label:"Program 3（p.38-44）", from:38, to:44},
+    {id:"ourproject1", label:"Our Project 1（p.46-50）", from:46, to:50},
+    {id:"program4", label:"Program 4（p.52-60）", from:52, to:60}
+  ];
+  function firstPageNumber(unit){
+    for (var i = 0; i < ITEMS.length; i++){
+      if (ITEMS[i].unit === unit){
+        var m = String(ITEMS[i].page || "").match(/\d+/);
+        return m ? parseInt(m[0], 10) : 0;
+      }
+    }
+    return 0;
+  }
+  function unitLabel(unit){
+    var page = "";
+    for (var i = 0; i < ITEMS.length; i++){
+      if (ITEMS[i].unit === unit){ page = ITEMS[i].page || unit; break; }
+    }
+    if (unit.indexOf("追加例文") !== -1) return page + "・追加例文";
+    var samePage = unitsInOrder().filter(function(u){
+      var p = "";
+      for (var j = 0; j < ITEMS.length; j++){ if (ITEMS[j].unit === u){ p = ITEMS[j].page || u; break; } }
+      return p === page && u.indexOf("追加例文") === -1;
+    });
+    if (samePage.length > 1) return page + "（" + (samePage.indexOf(unit) + 1) + "）";
+    return page;
+  }
+  function buildProgramOptions(){
+    programSelect.innerHTML = "";
+    var placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "ここでプログラムを選択";
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    programSelect.appendChild(placeholder);
+    PROGRAMS.forEach(function(program){
+      var opt = document.createElement("option");
+      opt.value = program.id;
+      opt.textContent = program.label;
+      programSelect.appendChild(opt);
+    });
+    programSelect.value = selectedProgram;
+  }
   function buildUnitOptions(){
+    unitSelect.innerHTML = "";
     var placeholder = document.createElement("option");
     placeholder.value = "";
     placeholder.textContent = "ここでページを選択";
     placeholder.disabled = true;
     placeholder.selected = true;
     unitSelect.appendChild(placeholder);
-    unitsInOrder().forEach(function(unit){
-      var count = ITEMS.filter(function(item){ return item.unit === unit && item.type === "sentence"; }).length;
-      var opt = document.createElement("option");
-      opt.value = unit;
-      opt.textContent = unit + "（" + count + "文）";
-      unitSelect.appendChild(opt);
-    });
+    var program = null;
+    PROGRAMS.forEach(function(p){ if (p.id === selectedProgram) program = p; });
+    if (program){
+      unitsInOrder().forEach(function(unit){
+        var pageNo = firstPageNumber(unit);
+        if (pageNo < program.from || pageNo > program.to) return;
+        var count = ITEMS.filter(function(item){ return item.unit === unit && item.type === "sentence"; }).length;
+        var opt = document.createElement("option");
+        opt.value = unit;
+        opt.textContent = unitLabel(unit) + "（" + count + "文）";
+        unitSelect.appendChild(opt);
+      });
+    }
     unitSelect.value = selectedUnit;
+    unitSelect.disabled = !selectedProgram;
   }
 
   /* ---------- Sentence jump nav ---------- */
@@ -18877,7 +18935,7 @@
     var scoped = scopedItems();
     if (!scoped.length){
       var guide = document.createElement("p");
-      guide.textContent = "上のプルダウンでページを選んでください。";
+      guide.textContent = selectedProgram ? "上のプルダウンでページを選んでください。" : "上のプルダウンでプログラムとページを選んでください。";
       guide.style.margin = "0";
       guide.style.fontWeight = "800";
       list.appendChild(guide);
@@ -19117,7 +19175,8 @@
     // ユニットと繰り返し回数は、再生・一時停止の間は変えられない（止めてから変える）。
     playAllBtn.disabled = !selectedUnit || isRecording || micAcquiring ||
       (!groupPlaybackActive && (isPlaying || sequenceActive));
-    unitSelect.disabled = isBusy;
+    programSelect.disabled = isBusy;
+    unitSelect.disabled = isBusy || !selectedProgram;
     repeatSelect.disabled = isBusy;
     stopBtn.disabled = !(isPlaying || sequenceActive || groupPlaybackActive);
     var micLive = micStreamIsLive(cachedMicStream);
@@ -19751,11 +19810,19 @@
     playAll();
   }
 
+  programSelect.addEventListener("change", function(){
+    if (groupPlaybackActive || sequenceActive) stopPlayback(false);
+    selectedProgram = programSelect.value;
+    selectedUnit = "";
+    buildUnitOptions();
+    buildSentenceNav();
+    updateUI();
+  });
   unitSelect.addEventListener("change", function(){
     // 再生・一時停止中は選べない作りだが、万一変わったら古い続きは流さず止める。
     if (groupPlaybackActive || sequenceActive) stopPlayback(false);
     selectedUnit = unitSelect.value;
-    showMessage(selectedUnit + "の" + scopedItems().length + "語を表示しています。");
+    showMessage(unitLabel(selectedUnit) + "の" + scopedItems().length + "語を表示しています。");
     buildSentenceNav();
     updateUI();
   });
@@ -19774,6 +19841,7 @@
     document.getElementById("fileNotice").hidden = false;
   }
 
+  buildProgramOptions();
   buildUnitOptions();
   buildCards();
   buildSentenceNav();
