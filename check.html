@@ -49,7 +49,7 @@ function play(i){
  cur=i;
  document.querySelectorAll('button.playing').forEach(function(b){b.classList.remove('playing');});
  var b=document.getElementById('b'+i);if(b)b.classList.add('playing');
- audio.src='audio/'+ITEMS[i].f+'?v=87';audio.play();
+ audio.src='audio/'+ITEMS[i].f+'?v=88';audio.play();
 }
 function playNext(){play(Math.min(cur+1,ITEMS.length-1));var b=document.getElementById('b'+cur);if(b)b.scrollIntoView({block:'center'});}
 function setFilter(f){filter=f;render();}
