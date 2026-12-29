@@ -6,7 +6,7 @@
 // - 新しい版が入ったら、古いキャッシュを全部消してすぐ引き継ぐ。
 // 録音した声は IndexedDB にあり、このファイルは一切触れない。
 
-const CACHE_NAME = "my-voice-english-trial-v109";
+const CACHE_NAME = "my-voice-english-trial-v110";
 const ASSETS = [
   "./",
   "./index.html",
@@ -122,7 +122,7 @@ const ASSETS = [
   "./audio/a106-youre.mp3",
   "./audio/a107-this.mp3",
   "./audio/a108-oh-youre-not-from-this-city.mp3",
-  "./audio/a109-just.mp3",
+  "./audio/a110-just.mp3",
   "./audio/a110-like.mp3",
   "./audio/a111-youre-just-like-me.mp3",
   "./audio/a112-are-you-a-new-student.mp3",
