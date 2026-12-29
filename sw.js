@@ -6,7 +6,7 @@
 // - 新しい版が入ったら、古いキャッシュを全部消してすぐ引き継ぐ。
 // 録音した声は IndexedDB にあり、このファイルは一切触れない。
 
-const CACHE_NAME = "my-voice-english-trial-v115";
+const CACHE_NAME = "my-voice-english-trial-v116";
 const ASSETS = [
   "./",
   "./index.html",
@@ -122,17 +122,17 @@ const ASSETS = [
   "./audio/a106-youre.mp3",
   "./audio/a107-this.mp3",
   "./audio/a108-oh-youre-not-from-this-city.mp3",
-  "./audio/a115-just.mp3",
-  "./audio/a115-like.mp3",
-  "./audio/a115-youre-just-like-me.mp3",
-  "./audio/a115-are-you-a-new-student.mp3",
-  "./audio/a115-emily.mp3",
-  "./audio/a115-im-emily.mp3",
-  "./audio/a115-ken.mp3",
-  "./audio/a115-im-ken.mp3",
-  "./audio/a115-my.mp3",
-  "./audio/a115-class.mp3",
-  "./audio/a115-you-are-in-my-class.mp3",
+  "./audio/a116-just.mp3",
+  "./audio/a116-like.mp3",
+  "./audio/a116-youre-just-like-me.mp3",
+  "./audio/a116-are-you-a-new-student.mp3",
+  "./audio/a116-emily.mp3",
+  "./audio/a116-im-emily.mp3",
+  "./audio/a116-ken.mp3",
+  "./audio/a116-im-ken.mp3",
+  "./audio/a116-my.mp3",
+  "./audio/a116-class.mp3",
+  "./audio/a116-you-are-in-my-class.mp3",
   "./audio/a120-really.mp3",
   "./audio/a121-oh-really.mp3",
   "./audio/a122-great.mp3",
