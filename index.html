@@ -359,7 +359,7 @@
 
   <section class="cards" id="cards" aria-label="英単語カード"></section>
 
-  <section class="guide" aria-labelledby="install-title">
+  <section class="guide" id="installGuide" aria-labelledby="install-title">
     <h2 id="install-title">スマホに入れる方法</h2>
     <p class="warn"><strong>大事：</strong>ホーム画面に追加したアプリで録音してください。SafariやChromeで録った声は、ホーム画面のアプリに引き継がれないことがあります。</p>
     <h3>iPhone</h3>
@@ -169176,6 +169176,7 @@
   }
 
   function toggleRecording(item, slot){
+    showMessage("マイクを準備しています…");
     if (micAcquiring) return;
     if (recordingState){
       if (recordingState.itemId === item.id && recordingState.slot === slot){
@@ -169670,5 +169671,6 @@
   }
 })();
 </script>
+<script>if(window.matchMedia("(display-mode: standalone)").matches||navigator.standalone){var g=document.getElementById("installGuide");if(g)g.style.display="none";}</script>
 </body>
 </html>
