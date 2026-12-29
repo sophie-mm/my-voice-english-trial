@@ -325,7 +325,7 @@
 <body>
 <main class="wrap">
   <section class="intro" aria-labelledby="page-title">
-    <span class="badge">教科書 p.8〜108・ver116</span>
+    <span class="badge">教科書 p.8〜108・ver117</span>
     <h1 id="page-title"><span class="hseg">英語</span> <span class="arrow">→</span> <span class="hseg">英語(自分の声)</span> <span class="arrow">→</span> <span class="hseg">日本語(自分の声)</span></h1>
     <div class="steps" aria-label="使い方">
       <div class="step"><b>1</b> 英語を聞く</div>
@@ -168804,7 +168804,7 @@
       cardRefs[item.id] = refs;
 
       refs.listenBtn.addEventListener("click", function(){ playNativeOnly(item); });
-      refs.slowBtn.addEventListener("click", function(){ playNativeOnly(item, 0.73); });
+      refs.slowBtn.addEventListener("click", function(){ playNativeOnly(item, true); });
       refs.ownListenBtns.katakana.addEventListener("click", function(){ playOwnOnly(item, "katakana"); });
       refs.ownListenBtns.japanese.addEventListener("click", function(){ playOwnOnly(item, "japanese"); });
       refs.setBtn.addEventListener("click", function(){ playSet(item, true); });
@@ -169369,9 +169369,10 @@
     });
   }
 
-  function playNative(item, token, part, partLabel, rate){
-    return playSource(AUDIO_BASE + item.audio, null, item, part || "native",
-      partLabel || ("再生中：英語「" + item.english + "」"), token, rate);
+  // ゆっくり再生は、0.68倍に加工済みの音声ファイル（audio-slow/）をそのまま流す。
+  function playNative(item, token, part, partLabel, slow){
+    return playSource((slow ? "audio-slow/" : AUDIO_BASE) + item.audio, null, item, part || "native",
+      partLabel || ("再生中：英語「" + item.english + "」"), token);
   }
   // ②英語（自分の声）が未録音なら、英語をもう一度流す。②の行を光らせる。
   function playNativeAgain(item, token){
@@ -169390,14 +169391,22 @@
       "再生中：" + slotLabel(slot), token);
   }
 
-  function playNativeOnly(item, rate){
+  function playNativeOnly(item, slow){
     if (recordingState || playbackState || sequenceActive) return;
     showMessage("");
     var token = ++playbackToken;
-    var label = rate
+    var label = slow
       ? "ゆっくり再生中：英語「" + item.english + "」"
       : null;
-    playNative(item, token, null, label, rate).then(function(ok){
+    var attempt = playNative(item, token, null, label, slow);
+    if (slow){
+      // ゆっくり用ファイルが読めないときだけ、通常音声を0.68倍で流す。
+      attempt = attempt.then(function(ok){
+        if (ok || token !== playbackToken) return ok;
+        return playSource(AUDIO_BASE + item.audio, null, item, "native", label, token, 0.68);
+      });
+    }
+    attempt.then(function(ok){
       if (token !== playbackToken) return;
       playbackState = null;
       if (!ok) showMessage("英語の音声を再生できませんでした。もう一度押してください。", "error");
