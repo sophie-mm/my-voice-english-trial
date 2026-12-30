@@ -304,7 +304,7 @@
 <body>
 <main class="wrap">
   <section class="intro" aria-labelledby="page-title">
-    <span class="badge">教科書 p.8〜149・ver126</span>
+    <span class="badge">教科書 p.8〜149・ver127</span>
     <h1 id="page-title"><span class="hseg">英語</span> <span class="arrow">→</span> <span class="hseg">英語(自分の声)</span> <span class="arrow">→</span> <span class="hseg">日本語(自分の声)</span></h1>
     <div class="steps" aria-label="使い方">
       <div class="step"><b>1</b> 英語を聞く</div>
@@ -169200,7 +169200,7 @@
     // マイクは止めない。次の登録でも同じマイクを使い回すので、
     // 別のボタンを押しても許可を聞かれない。
 
-    var item = itemById(state.itemId);
+    var item = itemById[state.itemId];
     if (err){
       showMessage("録音に失敗しました。もう一度試してください。", "error");
       updateUI();
