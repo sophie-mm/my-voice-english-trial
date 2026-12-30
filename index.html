@@ -304,7 +304,7 @@
 <body>
 <main class="wrap">
   <section class="intro" aria-labelledby="page-title">
-    <span class="badge">教科書 p.8〜149・ver125</span>
+    <span class="badge">教科書 p.8〜149・ver126</span>
     <h1 id="page-title"><span class="hseg">英語</span> <span class="arrow">→</span> <span class="hseg">英語(自分の声)</span> <span class="arrow">→</span> <span class="hseg">日本語(自分の声)</span></h1>
     <div class="steps" aria-label="使い方">
       <div class="step"><b>1</b> 英語を聞く</div>
@@ -169179,6 +169179,7 @@
     });
   }
 
+  window.__stopRec=function(){ stopRecording(); }; window.__isRec=function(){ return !!recordingState; };
   function stopRecording(){
     if (!recordingState) return;
     var state = recordingState;
@@ -169630,5 +169631,10 @@
 </script>
 <script>if(window.matchMedia("(display-mode: standalone)").matches||navigator.standalone){var g=document.getElementById("installGuide");if(g)g.style.display="none";}</script>
 <p style="text-align:center;font-size:.8rem;color:#667">アクセス解析（Google Analytics）を使っています。録音した声はこの端末の中だけに残ります。</p>
+<button id="bigStopBtn" type="button" style="display:none;position:fixed;left:16px;right:16px;bottom:24px;z-index:80;padding:18px;font-size:1.3rem;font-weight:900;border-radius:16px;border:0;background:#c63d34;color:#fff">■ 録音を止める</button>
+<script>
+document.getElementById("bigStopBtn").addEventListener("click",function(){ if(window.__stopRec) window.__stopRec(); });
+setInterval(function(){ var b=document.getElementById("bigStopBtn"); b.style.display = window.__isRec && window.__isRec() ? "block" : "none"; },300);
+</script>
 </body>
 </html>
