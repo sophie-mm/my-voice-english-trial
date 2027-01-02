@@ -168457,6 +168457,7 @@
     return slot === "katakana" ? "英語（自分の声）" : "日本語（自分の声）";
   }
   function showMessage(text, kind){
+    if (kind !== "error") text = "";
     messageEl.textContent = text || "";
     messageEl.className = "message" + (text ? " show" : "") + (kind ? " " + kind : "");
   }
