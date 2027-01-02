@@ -168602,7 +168602,7 @@
     var placeholder = document.createElement("option");
     placeholder.value = "";
     placeholder.textContent = "ここでプログラムを選択";
-    placeholder.disabled = true;
+    placeholder.disabled = false;
     placeholder.selected = true;
     programSelect.appendChild(placeholder);
     PROGRAMS.forEach(function(program){
@@ -168618,7 +168618,7 @@
     var placeholder = document.createElement("option");
     placeholder.value = "";
     placeholder.textContent = "ここでページを選択";
-    placeholder.disabled = true;
+    placeholder.disabled = false;
     placeholder.selected = true;
     unitSelect.appendChild(placeholder);
     var program = null;
@@ -169599,9 +169599,6 @@
   loadRecordings().then(function(){
     updateDiagnostic();
     updateUI();
-    if (completeCount() > 0 || partialCount() > 0){
-      showMessage("前に録音した声が残っています。セットで聞いてみてください。", "success");
-    }
   });
 
   // Distributable PWA copy only: the hosted trial has no manifest link.
